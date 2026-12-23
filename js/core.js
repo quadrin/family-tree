@@ -104,7 +104,7 @@ function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
   if (p.living) return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div>
-    <p class="story">${p.fate ? "This site shows only the name." : "This site does not show details of living people."}</p>
+    <p class="story">${p.fate ? "This site shows only the name and a photo." : "This site does not show details of living people."}</p>
     <h3>Family</h3>${familyHTML(id)}`;
   const scans = ARTIFACTS.filter(a => a.w.includes(id)), evs = EVENTS.filter(e => e.w.includes(id));
   const facts = [["Born", p.b], ["Died", p.d], ["Lived", p.pl], ["Work", p.occ]].filter(f => f[1]);

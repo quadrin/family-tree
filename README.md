@@ -18,7 +18,7 @@ To add a portrait, put the picture in `img/people/` and add `photo:"img/people/n
 
 ## Living people
 
-Living people have a name and a place in the tree, and nothing else. Do not add their dates, places, photos or records: the history of a public repository is public too.
+Living people have a name and a place in the tree, and nothing else. The same rule applies to a person whose fate is not known. The one exception is the portrait of Sergei Vorobyev, which the owner chose to show. Do not add their dates, places, photos or records: the history of a public repository is public too.
 
 ## Credits
 
