@@ -6,8 +6,8 @@
   const gens = () => S.kind === "cut" ? S.cutGens : S.gens;
   const kinOf = tree => tree.id === "root" ? KIN : {sibs:[], half:[]};
   const LEVELS = [{v:1, t:"Documented and probable"}, {v:2, t:"Include possible"}, {v:3, t:"Include hypotheses"}];
-  const pz = panZoom(svg, {onChange:v => { const b = document.querySelector("#ctl .pc"); if (b && view === "tree") b.textContent = Math.round(v.k / v.home * 100) + "%"; }});
-  let box = {x:-700, y:-700, w:1400, h:900}, cells = {}, lines = {};
+  const pz = panZoom(svg, {onChange:v => { FT.night?.move(v); const b = document.querySelector("#ctl .pc"); if (b && view === "tree") b.textContent = Math.round(v.k / v.home * 100) + "%"; }});
+  let box = {x:-700, y:-700, w:1400, h:900}, cells = {}, lines = {}, bonds = {};
 
   const shown = id => id && STATUS[P[id].st].lv <= S.level;
   const grow = (id, d) => ({id, d, kids:d >= gens() ? [] : ["f","m"].map(k => P[id][k]).filter(shown).map(k => grow(k, d + 1))});
@@ -109,48 +109,77 @@
   const chance = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 
   /* star atlas: the generation is the distance from the centre, the evidence is the size of the star */
-  const SKY = {self:"#f4ecd0", tan:"#f3d58c", green:"#a9d6a4", blue:"#9cc9ea", pink:"#f0b9c4"}, MAG = {doc:13, fam:13, prob:8.5, poss:6, hyp:4};
+  const SKY = {self:"#f4ecd0", tan:"#f3d58c", green:"#a9d6a4", blue:"#9cc9ea", pink:"#e6b3dc"}, MAG = {doc:12, fam:12, prob:8.5, poss:6, hyp:4};
   function star(x, y, r){ let d = ""; for (let i = 0; i < 16; i++) { const q = i % 2 ? r * .36 : i % 4 ? r * .72 : r, a = i * Math.PI / 8; d += (i ? "L" : "M") + (x + Math.cos(a) * q).toFixed(1) + " " + (y + Math.sin(a) * q).toFixed(1); } return d + "Z"; }
+  /* The twelve signs, in Hebrew, as on synagogue floors and ceilings. They mark the year. They say nothing about a person. */
+  const SIGNS = [["aries","טלה", "Aries, the ram"],["taurus","שור", "Taurus, the bull"],["gemini","תאומים", "Gemini, the twins"],["cancer","סרטן", "Cancer, the crab"],["leo","אריה", "Leo, the lion"],["virgo","בתולה", "Virgo, the maiden"],["libra","מאזנים", "Libra, the scales"],["scorpius","עקרב", "Scorpio, the scorpion"],["sagittarius","קשת", "Sagittarius, the archer"],["capricornus","גדי", "Capricorn, the sea goat"],["aquarius","דלי", "Aquarius, the water carrier"],["pisces","דגים", "Pisces, the fish"]];
+  /* Nobody is in the centre. Every line of the family has its own part of the ring, and the lines meet where families married.
+     The places come from a small, fixed simulation: linked people pull together, all people push apart, the middle stays open. */
+  const ORDER = ["khar","vor","self","gold","gal","iasiM","war","mie"], seats = {};
+  function settle(every, links, R, hole){
+    const key = every.map(n => n.id).join() + "|" + Math.round(R) + "|" + Math.round(hole); if (seats[key]) return seats[key];
+    const by = {}; for (const n of every) (by[P[n.id].line] ??= []).push(n); const got = ORDER.filter(l => by[l]), need = l => by[l].length ** .85 + (l === "self" ? 4.500 : 1.2), W = got.reduce((s, l) => s + need(l), 0); let a = 2.55;
+    const near = new Map(every.map(n => [n, 0])); { const seen = new Set(), q = every.filter(n => P[n.id].line === "self"); (q.length ? q : [every[0]]).forEach(n => seen.add(n)); const go = [...seen]; while (go.length) { const n = go.shift(); for (const [u, v] of links) for (const [x, y] of [[u, v], [v, u]]) if (x === n && !seen.has(y)) { seen.add(y); near.set(y, near.get(n) + 1); go.push(y); } } }
+    for (const l of got) { const w = need(l) / W * Math.PI * 2, list = by[l], d0 = Math.min(...list.map(n => near.get(n))), d1 = Math.max(...list.map(n => near.get(n)));
+      list.forEach((n, i) => { n.t = a + w / 2; n.w = w; const q = a + w * (i + .5) / list.length, r = hole + 70 + (R - hole - 130) * (d1 > d0 ? (near.get(n) - d0) / (d1 - d0) : .5); n.x = Math.cos(q) * r; n.y = Math.sin(q) * r; }); a += w; }
+    for (let step = 0; step < 900; step++) {
+      const cool = 1 - step / 900, F = every.map(() => [0, 0]), at = new Map(every.map((n, i) => [n, i]));
+      for (let i = 0; i < every.length; i++) for (let j = i + 1; j < every.length; j++) { const A = every[i], B = every[j], dx = A.x - B.x || .1, dy = (A.y - B.y) * 1.45, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), own = P[A.id].line === "self" && P[B.id].line === "self", f = Math.min(9, (own ? 27000 : 15000) / d2) * (d < 260 ? 1 : .25); F[i][0] += dx / d * f; F[i][1] += dy / d * f; F[j][0] -= dx / d * f; F[j][1] -= dy / d * f; }
+      for (const [u, v] of links) { const dx = v.x - u.x, dy = v.y - u.y, d = Math.hypot(dx, dy) || 1, f = (d - (P[u.id].line === "self" && P[v.id].line === "self" ? 135 : 88)) * .035, i = at.get(u), j = at.get(v); F[i][0] += dx / d * f; F[i][1] += dy / d * f; F[j][0] -= dx / d * f; F[j][1] -= dy / d * f; }
+      /* a star stays off the lines of other people */
+      for (const [u, v] of links) { const X = v.x - u.x, Y = v.y - u.y, L = X * X + Y * Y || 1; every.forEach((n, i) => { if (n === u || n === v) return; const t = ((n.x - u.x) * X + (n.y - u.y) * Y) / L; if (t < .05 || t > .95) return; const dx = n.x - u.x - t * X, dy = n.y - u.y - t * Y, d = Math.hypot(dx, dy) || 1; if (d < 34) { const f = (34 - d) * .11; F[i][0] += dx / d * f; F[i][1] += dy / d * f; } }); }
+      every.forEach((n, i) => {
+        let q = Math.atan2(n.y, n.x), e = n.t - q; e = Math.atan2(Math.sin(e), Math.cos(e)); const over = Math.max(0, Math.abs(e) - n.w * .36) * Math.sign(e), r = Math.hypot(n.x, n.y) || 1;
+        F[i][0] += -Math.sin(q) * over * 7; F[i][1] += Math.cos(q) * over * 7; const push = Math.max(0, hole + 26 - r) * .16 - Math.max(0, r - R + 52) * .3; F[i][0] += n.x / r * push; F[i][1] += n.y / r * push;
+        const m = Math.hypot(...F[i]), c = Math.min(1, (3 + 11 * cool) / (m || 1)) * (.35 + .65 * cool); n.x += F[i][0] * c; n.y += F[i][1] * c;
+      });
+    }
+    const HOME = {pf:[-.37,-.33], pm:[-.02,-.33], root:[-.19,-.47], simonK:[-.19,-.61], josephK:[-.19,-.76], nora:[-.5,-.72], elenaKJ:[-.35,-.6], rainierKJ:[-.55,-.52], aaronD:[.06,-.55], chajeK:[-.72,-.2], pff:[-.6,-.44]};
+    for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R);
+    return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
+  }
+  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch.
+     A sign with no place here is left out: no licensed photo shows the Twins or the Crab clearly */
+  const SPOT = {aries:[-0.183,-0.759,0.39], taurus:[0.173,-0.761,0.355], gemini:[0.509,-0.509,0.3], cancer:[0.695,-0.186,0.36], leo:[0.768,0.185,0.35], virgo:[0.474,0.544,0.44], libra:[0.157,0.703,0.435], scorpius:[-0.186,0.695,0.38], sagittarius:[-0.509,0.509,0.44], capricornus:[-0.707,0.221,0.44], aquarius:[-0.753,-0.202,0.4], pisces:[-0.502,-0.516,0.44]};
+  /* one figure, large, with its name and where it comes from */
+  const SEPPHORIS = {gemini:1, cancer:1, scorpius:1, sagittarius:1}, DARK = {leo:1, virgo:1, libra:1};
+  const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
+  const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>${f === "mona" ? "From the Dionysus floor of a Roman house at Sepphoris" : SEPPHORIS[f] ? "Synagogue floor at Sepphoris, 5th century" : "Synagogue floor at Hammat Tiberias, 4th century"}</p><p class="by">${SIGN_CREDIT[f === "mona" ? "mona" : SEPPHORIS[f] ? "tz" : DARK[f] ? "ht1" : "ht2"]}</p><button class="btn">Close</button>`; big.showModal(); };
+  const placed = (f, x, y, z, name) => { const e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:"fig", tabindex:0, role:"button", "aria-label":name + ", see it larger"}, g); e.innerHTML = `<title>${name}</title>`;
+    e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
   function sky(tree){
-    weigh(tree); const all = flat(tree), deep = Math.max(2, ...all.map(n => n.d)), roomy = phone() ? 1.3 : 1, far = d => (d < 3 ? [0, 104, 184][d] : 184) * roomy + Math.max(0, d - 2) * 64, R = far(deep) + 40;
-    const sx = Math.max(.8, Math.min(1.5, (innerWidth - 80) / Math.max(300, innerHeight - 170))), at = (r, a) => [Math.cos(a) * r * sx, Math.sin(a) * r];
-    (function spread(n, a0, a1){
-      const a = (a0 + a1) / 2; n.a = a; [n.x, n.y] = n.d ? at(far(n.d) + (chance(n.id) - .5) * 24, a) : [0, 0];
-      const t = n.kids.reduce((s, k) => s + k.w ** .8, 0); let c = a0; for (const k of n.kids) { const w = (a1 - a0) * k.w ** .8 / t; spread(k, c, c + w); c += w; }
-    })(tree, 2.3, 2.3 + Math.PI * 2);
-    el("ellipse", {rx:R * sx, ry:R, class:"dome"}, g);
-    const dust = el("g", {class:"dust"}, g);
-    for (let i = 0; i < 260; i++) { const [x, y] = at(Math.sqrt(chance("r" + i)) * (R - 8), chance("a" + i) * 6.2832); el("circle", {cx:x.toFixed(1), cy:y.toFixed(1), r:(.5 + chance("m" + i) * 1.1).toFixed(1)}, dust); }
-    for (let d = 1; d <= deep; d++) el("ellipse", {rx:far(d) * sx, ry:far(d), class:"grid"}, g);
-    for (let i = 0; i < 12; i++) { const [x, y] = at(R, i * Math.PI / 6); el("path", {d:`M0 0L${x} ${y}`, class:"grid"}, g); }
-    /* brothers, half-siblings and the second marriages go in the widest empty places near the centre */
-    const near = all.filter(n => n.d && n.d < 3).map(n => [n.x, n.y]), kin = [], fam = kinOf(tree), dad = all.find(n => n.id === "pf");
-    const seat = (id, by, ties, r) => {
-      let best; for (let i = 0; i < 48; i++) { const o = at(r, i * Math.PI / 24), p = [by.x + o[0], by.y + o[1]], s = Math.min(Math.hypot(...p) * .8, ...near.map(q => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5))); if (!best || s > best.s) best = {s, p}; }
-      near.push(best.p); const n = {id, d:0, x:best.p[0], y:best.p[1], kids:[], ties}; kin.push(n); return n;
-    };
-    for (const id of fam.sibs) seat(id, tree, [tree], 66 * roomy);
-    if (fam.wife && dad) { const w = seat(fam.wife, dad, [dad], 62 * roomy); for (const id of fam.half) seat(id, w, [w, dad], 62 * roomy); }
-    const mum = all.find(n => n.id === "pm"); if (fam.husband && mum) seat(fam.husband, mum, [mum], 62 * roomy);
-    const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g);
-    for (const n of all) for (const k of n.kids) lines[k.id] = el("path", {d:`M${n.x} ${n.y}L${k.x} ${k.y}`, stroke:col(k), class:"web " + P[k.id].st}, web);
-    for (const k of kin) for (const t of k.ties) el("path", {d:`M${t.x} ${t.y}L${k.x} ${k.y}`, stroke:SKY.self, class:"web"}, web);
-    const size = n => n.id === tree.id ? 21 : MAG[P[n.id].st];
-    const every = [...all, ...kin], taken = every.map(n => { const r = size(n); return [n.x - r, n.y - r, n.x + r, n.y + r]; });
-    const free = b => !taken.some(o => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1]);
+    const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
+    const every = [...all, ...kin], links = [], tie = (u, v) => u && v && links.push([u, v]);
+    for (const n of all) for (const k of n.kids) tie(n, k);
+    for (const id of [...fam.sibs, ...fam.half]) { tie(find(id), find(P[id].f)); tie(find(id), find(P[id].m)); } if (fam.wife) tie(find(fam.wife), find("pf")); if (fam.husband) tie(find(fam.husband), find("pm"));
+    const R = Math.max(300, 640 * Math.sqrt(every.length / 86)), hole = R * .2, out = R + 14, at = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+    const where = settle(every, links, R, hole); for (const n of every) [n.x, n.y] = where[n.id];
+    const ring = (r, c) => el("circle", {r, class:c}, g);
+    ring(R + 14, "dome"); ring(R + 5, "rimline");
+    /* the twelve signs, behind the stars */
+    SIGNS.forEach(([f, , name]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z, name); });
+    for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
+    for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
+    /* her own place, outside the wheel */
+    const c = R * .97, v = R * .87, z = R * .3, mid = `translate(${c} ${v})`; ring(z * .54, "field").setAttribute("transform", mid); placed("mona", c, v, z, "Mona Lisa of the Galilee"); ring(z * .5, "rimline").setAttribute("transform", mid);
+    const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g), segs = []; bonds = {};
+    for (const [u, v] of links) { segs.push([u.x, u.y, v.x, v.y]); const weak = STATUS[P[u.id].st].lv > STATUS[P[v.id].st].lv ? u : v, far = P[u.id].line === "self" ? v : u, e = el("path", {d:`M${u.x} ${u.y}L${v.x} ${v.y}`, stroke:col(P[u.id].line === P[v.id].line ? u : far), class:"web " + P[weak.id].st}, web); (bonds[u.id] ??= []).push([e, v.id]); (bonds[v.id] ??= []).push([e, u.id]); }
+    const size = n => MAG[P[n.id].st], stars = every.map(n => { const r = size(n) + 2; return [n.x - r, n.y - r, n.x + r, n.y + r]; }), words = [], first = n => P[n.id].n.split(" ")[0], F = 21;
+    /* the best place for a name: clear of names first, then of stars, then of lines */
+    const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const through = ([x0, y0, x1, y1], [a, b, c, d]) => { let t0 = 0, t1 = 1; for (const [p, q, lo, hi] of [[a, c - a, x0, x1], [b, d - b, y0, y1]]) { if (Math.abs(q) < 1e-6) { if (p < lo || p > hi) return 0; continue; } const u = (lo - p) / q, v = (hi - p) / q; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t1 > t0 ? (t1 - t0) * Math.hypot(c - a, d - b) : 0; };
+    const place = n => { const r = size(n), t = first(n), w = t.length * F * .5, h = F * .95; let best;
+      for (const [ox, oy, a] of [[r + 5, 0, "start"], [-r - 5, 0, "end"], [0, r + h / 2 + 2, "middle"], [0, -r - h / 2 - 2, "middle"], [r * .8, r * .6 + h / 2, "start"], [r * .8, -r * .6 - h / 2, "start"], [-r * .8, r * .6 + h / 2, "end"], [-r * .8, -r * .6 - h / 2, "end"]]) {
+        const x = n.x + ox, X = x - (a === "end" ? w : a === "middle" ? w / 2 : 0), Y = n.y + oy - h / 2, b = [X, Y, X + w, Y + h], edge = Math.max(...[[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(c => Math.hypot(...c))) - R;
+        const cost = words.reduce((s, o) => s + hit(b, o) * 9, 0) + stars.reduce((s, o) => s + hit(b, o) * 4, 0) + segs.reduce((s, o) => s + through(b, o), 0) * 3 + Math.max(0, edge) * 60 + (ox && Math.abs(oy) > 1 ? 3 : 0); if (!best || cost < best.cost) best = {cost, b, x, y:Y, a, t};
+      } words.push(best.b); return best; };
+    const spots = new Map(every.map(n => [n, place(n)])); for (let k = 0; k < 2; k++) for (const n of every) { words.splice(words.indexOf(spots.get(n).b), 1); spots.set(n, place(n)); }
     every.forEach(n => {
-      const p = P[n.id], c = cell(n, g), mid = n.id === tree.id, r = size(n), f = mid ? 21 : n.d < 3 ? 17 : 15;
-      p.st === "hyp" ? el("circle", {cx:n.x, cy:n.y, r, class:"idea", stroke:col(n)}, c) : el("path", {d:star(n.x, n.y, r), fill:col(n)}, c);
-      el("circle", {cx:n.x, cy:n.y, r:Math.max(17, r), class:"halo"}, c);
-      const spot = t => { const w = t.length * f * .47; for (const [x, y, a] of [[r + 4, f * .33, "start"], [-r - 4, f * .33, "end"], [0, r + f * .95, "middle"], [0, -r - f * .35, "middle"]]) {
-        const X = n.x + x - (a === "end" ? w : a === "middle" ? w / 2 : 0), Y = n.y + y - f * .75, b = [X, Y, X + w, Y + f * .95]; if (free(b)) { taken.push(b); return {x:n.x + x, y:n.y + y, a, t}; } } };
-      const s = spot(p.n) || spot(p.n.split(" ")[0]); if (s) el("text", {x:s.x.toFixed(1), y:s.y.toFixed(1), "font-size":f, style:`text-anchor:${s.a}`}, c).textContent = s.t;
+      const p = P[n.id], c = cell(n, g), r = size(n), s = spots.get(n); c.style.setProperty("--d", 1 + (GEN[n.id] || 0) * .5);
+      p.st === "hyp" ? el("circle", {cx:n.x, cy:n.y, r, class:"idea", stroke:col(n)}, c) : el("path", {d:star(n.x, n.y, r), fill:col(n)}, c); el("circle", {cx:n.x, cy:n.y, r:Math.max(20, r), class:"halo"}, c);
+      el("text", {x:s.x.toFixed(1), y:(s.y + F * .74).toFixed(1), "font-size":F, style:`text-anchor:${s.a}`}, c).textContent = s.t;
     });
-    /* the name of each family line, outside the rim */
-    const by = {}; for (const n of all) if (n.d > 1 && P[n.id].line !== "self") (by[P[n.id].line] ??= []).push(n.a);
-    if (tree.id === "root" && deep > 3) for (const l in by) { const a = by[l].reduce((s, v) => s + v, 0) / by[l].length, [x, y] = at(R, a), c = Math.cos(a), m = Math.abs(c) < .35; el("text", {x:x + (m ? 0 : c > 0 ? 16 : -16), y:y + Math.sin(a) * 22 + 6, class:"figure", fill:SKY[LINES[l].q], style:`text-anchor:${m ? "middle" : c > 0 ? "start" : "end"}`}, g).textContent = LINES[l].name; }
-    const side = tree.id === "root" && deep > 3 && !phone() ? 190 : 20;
-    box = {x:-R * sx - side, y:-R - 34, w:2 * (R * sx + side), h:2 * R + 68};
+    box = {x:-out - 4, y:-out - 4, w:2 * out + 8, h:2 * out + 8};
   }
 
   /* paper-cut: two matching halves inside a frame, after the mizrah papers of Eastern Europe */
@@ -206,21 +235,21 @@
     box = {x:-half - 66, y:T - 66, w:W + 132, h:H + 132};
   }
   function fit(glide){
-    const W = innerWidth, H = innerHeight, m = phone() ? {t:70, b:130, s:10} : {t:S.kind === "sky" ? 72 : 62, b:76, s:34};
+    const W = innerWidth, H = innerHeight, m = phone() ? {t:66, b:16, s:10} : S.kind === "sky" ? {t:18, b:18, s:18} : {t:62, b:76, s:34};
     let k = Math.min((W - 2 * m.s) / box.w, (H - m.t - m.b) / box.h, 1.5);
     let x = W / 2 - (box.x + box.w / 2) * k, y = m.t + (H - m.t - m.b - box.h * k) / 2 - box.y * k;
     if (S.kind === "ped") { k = Math.max(k, phone() ? .62 : .72); const [r] = [cells[S.root].querySelector("rect")]; x = m.s; y = H / 2 - (+r.getAttribute("y") + 28) * k; if (box.h * k < H - m.t - m.b) y = m.t + (H - m.t - m.b - box.h * k) / 2; }
     pz.home = k;
-    if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 - 40 : H - 330; }   /* start close enough to read */
+    if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; }   /* start close enough to read */
     (glide ? pz.go : pz.set)(k, x, y);
   }
+  FT.skyNotes = () => S.kind === "sky" ? "The twelve signs mark the year. They are not anyone’s birth sign. " + SIGN_SOURCE : "";
   function render(keep){
-    g.innerHTML = ""; cells = {}; lines = {}; svg.dataset.kind = document.body.dataset.chart = S.kind; $("#skyKey").hidden = S.kind !== "sky";
+    g.innerHTML = ""; cells = {}; lines = {}; svg.dataset.kind = document.body.dataset.chart = S.kind;
     const defs = el("defs", {}, g);
     for (const q in QUARTER) { const h = el("pattern", {id:"h-" + q, patternUnits:"userSpaceOnUse", width:6, height:6, patternTransform:"rotate(45)"}, defs); el("rect", {width:6, height:6, fill:"#fcfcf7"}, h); el("rect", {width:2.2, height:6, fill:QUARTER[q]}, h); }
     const t = grow(S.root, 0); ({fan, ped:pedigree, sky, cut})[S.kind](t);
     FT.markSelected(S.sel); keep || fit();
-    const b = $("#gens"); if (b && view === "tree") b.firstElementChild.textContent = Math.max(...flat(t).map(n => n.d)) + " generations";
   }
   FT.markSelected = id => { S.sel = id; for (const i in cells) cells[i].classList.toggle("sel", i === id); };
   FT.centreOn = id => { S.root = id; render(); };
@@ -234,30 +263,27 @@
     pz.go(k, innerWidth / 2 - (b.x + b.width / 2) * k, innerHeight / 2 - (b.y + b.height / 2) * k);
   };
   const of = e => e.target.closest(".cell")?.dataset.id;
-  svg.addEventListener("click", e => { const id = of(e); if (id && !pz.moved) openPerson(id); });
-  svg.addEventListener("keydown", e => { const id = of(e); if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPerson(id); } });
+  svg.addEventListener("click", e => { const id = of(e); if (id && !pz.moved) { FT.kinLight(id); openPerson(id); } });
+  svg.addEventListener("keydown", e => { const id = of(e); if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); FT.kinLight(id); openPerson(id); } });
+  /* a person's own family: light the links to parents, children and partner, with one note for each */
+  FT.kinLight = id => { if (S.kind !== "sky") return; const own = bonds[id] || [], q = i => [Math.min(9, GEN[i] || 0), LINES[P[i].line].q]; FT.sound?.way([q(id), ...own.map(([, i]) => q(i))]);
+    for (const [e, i] of own) { e.classList.add("lit"); cells[i]?.classList.add("near"); setTimeout(() => { e.classList.remove("lit"); cells[i]?.classList.remove("near"); }, 3200); } };
+  let last = null; svg.addEventListener("pointerover", e => { const id = of(e) || null; if (id === last) return; last = id; if (id && S.kind === "sky" && !svg.classList.contains("drag")) { FT.sound?.star(GEN[id] || 0, LINES[P[id].line].q, .5);} });
   svg.addEventListener("pointermove", e => {
     const id = of(e); if (!id || e.pointerType === "touch" || svg.classList.contains("drag")) return hideTip();
+    if (S.kind === "sky") { for (const i in bonds) for (const [e] of bonds[i]) e.classList.remove("up"); for (const [e] of bonds[id] || []) e.classList.add("up"); return showTip(e, `${esc(P[id].n)}<small>${esc(P[id].fate ? "" : P[id].living ? "Living" : [P[id].yr, P[id].st === "doc" ? "" : STATUS[P[id].st].label].filter(Boolean).join(" · "))}</small>`); }
     const p = P[id], up = new Set(lineage(id)); for (const i in cells) cells[i].classList.toggle("up", i !== id && i !== S.root && up.has(i)); for (const i in lines) lines[i].classList.toggle("up", up.has(i));
     showTip(e, `${esc(p.n)}<small>${esc(p.fate ? "" : p.living ? "Living" : [p.yr, p.st === "doc" ? "" : STATUS[p.st].label].filter(Boolean).join(" · "))}</small>`);
   });
-  svg.addEventListener("pointerleave", () => { hideTip(); for (const m of [cells, lines]) for (const i in m) m[i].classList.remove("up"); });
+  svg.addEventListener("pointerleave", () => { hideTip(); for (const m of [cells, lines]) for (const i in m) m[i].classList.remove("up"); for (const i in bonds) for (const [e] of bonds[i]) e.classList.remove("up"); });
 
-  document.querySelectorAll("#skyKey path").forEach((e, i) => e.setAttribute("d", star(14, 14, [13, 8.5, 6][i])));
 
+  svg.classList.add("open"); setTimeout(() => svg.classList.remove("open"), 3200);
+  const mark = (r, c) => `<path d="${star(14, 10, r)}" fill="${c}"/>`;
+  FT.chart = {S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => f ? pz.at(f, undefined, undefined, true) : fit(true),
+    KEY:[[mark(9, SKY.self), "Documented"], [mark(6.5, SKY.self), "Probable"], [mark(4.5, SKY.self), "Possible"], ['<circle cx="14" cy="10" r="3.500" fill="none" stroke="#f4ecd0"/>', "Hypothesis"], [mark(8, SKY.tan), "Vorobyev"], [mark(8, SKY.green), "Mezisko, Kirkilevich"], [mark(8, SKY.blue), "Goldenberg, Rang"], [mark(8, SKY.pink), "Moskowitz, Trilling, Rozenbaum"]]};
   setup.tree = {
-    ctl:() => `<button class="pill" id="gens"><span>9 generations</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>
-      <button class="pill" id="proof"><span>Evidence</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>
-      <button class="pill" id="kind"><span>${KINDS[S.kind]}</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>${zoomCtl}
-      <button class="pill round fs" id="full" aria-label="Full screen">${icon("full")}</button>`,
-    show:() => render(),
-    click:b => {
-      if (b.dataset.z) return +b.dataset.z ? pz.at(+b.dataset.z, undefined, undefined, true) : fit(true);
-      if (b.id === "gens") openMenu(b, [3,4,5,6,7,8,9].map(n => ({t:n === 9 ? "All generations" : n + " generations", v:n, on:gens() === n})), i => { S[S.kind === "cut" ? "cutGens" : "gens"] = i.v; render(); });
-      if (b.id === "proof") openMenu(b, LEVELS.map(l => ({...l, on:l.v === S.level})), i => { S.level = i.v; if (!lineage(S.root).every(shown)) S.root = "root"; render(); });
-      if (b.id === "kind") openMenu(b, Object.keys(KINDS).map(v => ({t:KINDS[v], v, on:v === S.kind})), i => { S.kind = i.v; b.firstElementChild.textContent = i.t; render(); });
-      if (b.id === "full") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
-    }
+    show:() => render()
   };
   addEventListener("resize", () => { glide(); if (view === "tree") fit(); });
 }

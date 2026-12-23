@@ -14,6 +14,12 @@
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body data-view="tree" data-chart="sky">
+<div id="bar">
+  <button id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-controls="sheet" aria-label="Menu" title="Menu"><svg viewBox="0 0 16 16"><path d="M2.500 5h11M2.500 11h11"/></svg></button>
+  <button id="findBtn" aria-label="Search" title="Search"><svg><use href="#i-search"/></svg></button>
+  <button id="soundBtn"><svg viewBox="0 0 16 16"><path d="M2.500 6v4H5l3 2.500v-9L5 6zM10.500 5.800a3.200 3.200 0 0 1 0 4.400M12.300 4a5.800 5.800 0 0 1 0 8"/><path class="off" d="M2 2l12 12"/></svg></button>
+</div>
+<div id="sheet" role="dialog" aria-label="Menu" hidden></div>
 <header class="top">
   <button class="pill logo" id="logo" aria-haspopup="true">Kesin Family <svg class="chev"><use href="#i-chev"/></svg></button>
   <div class="seg" id="topSeg" hidden></div>
@@ -24,7 +30,7 @@
 </header>
 
 <main>
-  <section class="view" id="v-tree"><h1 class="sr">Family tree chart</h1><svg id="tree" role="group" aria-label="Chart of ancestors"><g></g></svg><ul id="skyKey" hidden><li><svg viewBox="0 0 28 28"><path/></svg>Documented</li><li><svg viewBox="0 0 28 28"><path/></svg>Probable</li><li><svg viewBox="0 0 28 28"><path/></svg>Possible</li><li><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="4"/></svg>Hypothesis</li></ul></section>
+  <section class="view" id="v-tree"><h1 class="sr">Family tree chart</h1><canvas id="night" aria-hidden="true"></canvas><svg id="tree" role="group" aria-label="Chart of ancestors"><g></g></svg></section>
   <section class="view scroll" id="v-artifacts" hidden><h1 class="sr">Artifacts</h1><div id="gallery"></div></section>
   <section class="view scroll" id="v-timeline" hidden><h1 class="sr">Timeline</h1><div id="timeline"></div></section>
   <section class="view" id="v-places" hidden><h1 class="sr">Places</h1><svg id="map" role="group" aria-label="Map of places"><g></g></svg><p class="credit">The width of a band is the number of people · Natural Earth · modern borders</p></section>
@@ -60,7 +66,11 @@
 <script src="js/records.js"></script>
 <script src="js/map-data.js"></script>
 <script src="js/core.js"></script>
+<script src="js/night.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/signs.js"></script>
 <script src="js/tree.js"></script>
 <script src="js/views.js"></script>
+<script src="js/bar.js"></script>
 </body>
 </html>

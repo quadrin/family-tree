@@ -138,7 +138,7 @@ const project = ([lon, lat]) => [2000 + lon * 4000 / 360, 2000 - Math.log(Math.t
   svg.addEventListener("click", open);
   svg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pz.moved = false; open(e); } });
   setup.places = {
-    ctl:() => `<button class="pill" id="years"><span>${YEARS[period][0]}</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>${zoomCtl.replace('class="pc" data-z="0" aria-label="Fit to screen">100%', 'class="pc" data-z="0" aria-label="Show the whole map">Fit')}`,
+    ctl:() => `<button class="pill" id="years"><span>${YEARS[period][0]}</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>`,
     show(){ if (!ready) { el("path", {d:FT.MAP.land, class:"land ld"}, g); el("path", {d:FT.MAP.borders, class:"bord"}, g); bands = el("g", {}, g); pins = el("g", {}, g); ready = true; } home(); },
     click(b){ if (b.dataset.z) +b.dataset.z ? pz.at((+b.dataset.z) ** 2, undefined, undefined, true) : home(true); else openMenu(b, YEARS.map((y, i) => ({t:y[0], v:i, on:i === period})), i => { period = i.v; b.firstElementChild.textContent = i.t; place(); }); }
   };

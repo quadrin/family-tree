@@ -21,9 +21,9 @@ const lineage = id => { const out = []; for (let c = id; c; c = childOf[c]) out.
 const spouse = id => { const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
 const initials = p => p.n.split(/\s+/).filter(w => /^\p{Lu}/u.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
 function relation(id){
-  if (P[id].rel) return P[id].rel;
-  if (P[id].sib) return P[id].s === "F" ? "Sister" : "Brother";
-  const g = GEN[id]; if (!g) return "The person at the centre";
+  if (P[id].rel && GEN[id]) return P[id].rel;
+  if (!GEN[id]) return `Child of ${P[P[id].f].n} and ${P[P[id].m].n}`;
+  const g = GEN[id];
   const base = (g > 1 ? "grand" : "") + (P[id].s === "F" ? "mother" : "father"), n = g - 2;
   if (n < 1) return base[0].toUpperCase() + base.slice(1);
   const ord = ["", "", "2nd ", "3rd ", "4th ", "5th ", "6th ", "7th "][n];
@@ -200,9 +200,10 @@ function guide(){
     <p class="story">Each name stands on a record, and the colour shows how strong that record is.</p>
     ${["doc","prob","poss","hyp"].map(s => `<div class="grade" style="background:none;padding:6px 0;margin:0"><i class="sw ${s}"></i><span><b>${STATUS[s].label}</b>${STATUS[s].desc}</span></div>`).join("")}
     <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
-    <h3>Four ways to draw it</h3><p>Use the chart menu at the bottom right. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
-    <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Select a person to read about them. “Start the chart here” puts that person at the centre.</p>
-    <h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
+    <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
+    <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Select a person to read about them and to light the lines to their own family. “Start the chart here” draws only that person and their ancestors.</p>
+    <h3>Sound</h3><p>Each star has a soft music-box note. Older generations are lower. The speaker button turns the sound off, and the site remembers your choice.</p>
+    ${FT.skyNotes?.() ? `<h3>The zodiac figures</h3><p>${FT.skyNotes()}</p>` : ""}<h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
     <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");
 }

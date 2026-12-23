@@ -12,6 +12,8 @@ Open `index.html`, or run `python3 -m http.server` in this folder and go to `htt
 |---|---|
 | `js/people.js` | Each person, with parents (`f`, `m`), evidence grade (`st`), dates, notes and records |
 | `js/records.js` | Places, record scans with highlight boxes (percent of the picture), events, the moves on the map (`FT.MOVES`) and summary chapters |
+| `js/bar.js`, `js/night.js`, `js/sound.js` | The menu, search and sound buttons; the night sky; the music-box notes |
+| `js/signs.js` | The zodiac figures, traced from photos of mosaic floors. Keep the credits: some photos are CC BY-SA 3.0 |
 | `img/` | Scans. Each needs a small copy in `img/t/`, named by the record's `id`, as a JPEG. Cover certificate and ID numbers in the picture first, and do not write them in the text |
 
 To add a portrait, put the picture in `img/people/` and add `photo:"img/people/name.jpg"` and a credit line, `pc:"…"`, to that person. The credit shows below the portrait. The star atlas shows no portraits: a click on a star opens the panel with the portrait. Remove the metadata from the picture first.
