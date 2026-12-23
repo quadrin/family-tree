@@ -204,7 +204,7 @@ function guide(){
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Select a person to read about them. “Start the chart here” puts that person at the centre.</p>
     <h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
     <h3>Empty slots</h3><p>A thin dotted cell at the end of a line means that the parents are not known yet.</p>
-    <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Research as of 23 December 2026.</p>`, "guide");
+    <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");
 }
 $("#helpBtn").addEventListener("click", guide);
 $("#logo").addEventListener("click", e => openMenu(e.currentTarget, [{t:"How to read this tree", f:guide}, {t:"Back to the start of the tree", f:() => { closePanel(); go("tree"); FT.centreOn("root"); }}, {t:"Read the summary", f:() => { closePanel(); go("summary"); }}], i => i.f()));
