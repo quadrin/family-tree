@@ -114,7 +114,7 @@ function personHTML(id, tab){
     story: () => `<div class="grade"><i class="sw ${p.st}"></i><span><b>${st.label}</b>${st.desc}</span></div>
       <p class="story">${esc(p.note)}</p>
       ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
-      ${p.more ? `<h3>Photos</h3><div class="photos">${p.more.map(([src, t]) => `<figure><img src="${src}" alt="${esc(p.n)}. ${esc(t)}"><figcaption>${esc(t)}</figcaption></figure>`).join("")}</div><p class="pcred">Photos: ${esc(p.pc)}</p>` : ""}
+      ${p.more ? `<h3>${p.more.length > 1 ? "Photos" : "Photo"}</h3><div class="photos">${p.more.map(([src, t]) => `<figure><img src="${src}" alt="${esc(p.n)}. ${esc(t)}"><figcaption>${esc(t)}</figcaption></figure>`).join("")}</div><p class="pcred">${p.more.length > 1 ? "Photos" : "Photo"}: ${esc(p.pc)}</p>` : ""}
       ${scans.length ? `<h3>Artifacts · ${scans.length}</h3><div class="strip">${scans.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}</button>`).join("")}</div>` : ""}
       ${evs.length ? `<h3>Life events</h3>${evs.map(e => eventHTML(e, id)).join("")}` : ""}`,
     family: () => familyHTML(id) + (p.fam ? `<h3>Others in the records</h3><p>${esc(p.fam)}</p>` : "") + (p.by ? "" : `<h3>Line of descent</h3>${lineage(id).reverse().slice(1).map(x => personRow(x)).join("")}`),
