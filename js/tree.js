@@ -55,6 +55,11 @@
     const p = P[n.id], e = el("g", {class:"cell " + p.st, tabindex:0, role:"button", "data-id":n.id, "aria-label":p.living ? p.n + (p.fate ? "" : ", living") : [p.n, p.yr, relation(n.id), STATUS[p.st].label].filter(Boolean).join(", ")}, to);
     cells[n.id] = e; return e;
   }
+  /* a round portrait */
+  function face(p, x, y, r, to){
+    const id = "face-" + p.photo.replace(/\W/g, ""), c = el("clipPath", {id}, g); el("circle", {cx:x, cy:y, r}, c);
+    el("image", {href:p.photo, x:x - r, y:y - r, width:2 * r, height:2 * r, "clip-path":`url(#${id})`, preserveAspectRatio:"xMidYMid slice"}, to);
+  }
   function fan(tree){
     weigh(tree); const share = n => Math.max(1.5, n.w) ** .86;
     (function spread(n, a0, a1){ n.a0 = a0; n.a1 = a1; const t = n.kids.reduce((s, k) => s + share(k), 0); let a = a0; n.kids.forEach(k => { const w = (a1 - a0) * share(k) / t; spread(k, a, a + w); a += w; }); })(tree, -105, 105);
@@ -70,7 +75,7 @@
       if (lab) write(e, lab, flatText ? `rotate(${mid}) translate(0 ${-rm})` : mid >= 0 ? `rotate(${mid - 90}) translate(${rm} 0)` : `rotate(${mid + 90}) translate(${-rm} 0)`);
     }
     const p = P[tree.id], e = cell(tree, g); el("circle", {r:56, class:"root"}, e);
-    if (p.photo) { const c = el("clipPath", {id:"face"}, g); el("circle", {r:51}, c); el("image", {href:p.photo, x:-51, y:-51, width:102, height:102, "clip-path":"url(#face)", preserveAspectRatio:"xMidYMid slice"}, e); }
+    if (p.photo) face(p, 0, 0, 51, e);
     else write(e, label(p, 92, 62, 23), "");
     /* brothers, half-siblings and the second marriage, in the open space below the centre */
     const near = kinOf(tree), disc = (id, x, y) => { const s = cell({id}, g); el("circle", {cx:x, cy:y, r:37, class:"root"}, s); write(s, label(P[id], 62, 42, 15), `translate(${x} ${y})`); Y1 = Math.max(Y1, y + 62); };
@@ -127,11 +132,13 @@
     const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g);
     for (const n of all) for (const k of n.kids) lines[k.id] = el("path", {d:`M${n.x} ${n.y}L${k.x} ${k.y}`, stroke:col(k), class:"web " + P[k.id].st}, web);
     for (const k of kin) for (const t of k.ties) el("path", {d:`M${t.x} ${t.y}L${k.x} ${k.y}`, stroke:SKY.self, class:"web"}, web);
-    const every = [...all, ...kin], taken = every.map(n => { const r = n.d || n.id !== tree.id ? MAG[P[n.id].st] : 20; return [n.x - r, n.y - r, n.x + r, n.y + r]; });
+    const size = n => P[n.id].photo ? 27 : n.id === tree.id ? 21 : MAG[P[n.id].st];
+    const every = [...all, ...kin], taken = every.map(n => { const r = size(n); return [n.x - r, n.y - r, n.x + r, n.y + r]; });
     const free = b => !taken.some(o => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1]);
     every.forEach(n => {
-      const p = P[n.id], c = cell(n, g), mid = n.id === tree.id, r = mid ? 21 : MAG[p.st], f = mid ? 21 : n.d < 3 ? 17 : 15;
+      const p = P[n.id], c = cell(n, g), mid = n.id === tree.id, r = size(n), f = mid ? 21 : n.d < 3 ? 17 : 15;
       p.st === "hyp" ? el("circle", {cx:n.x, cy:n.y, r, class:"idea", stroke:col(n)}, c) : el("path", {d:star(n.x, n.y, r), fill:col(n)}, c);
+      if (p.photo) { face(p, n.x, n.y, 19, c); el("circle", {cx:n.x, cy:n.y, r:19, fill:"none", stroke:col(n), "stroke-width":2}, c); }
       el("circle", {cx:n.x, cy:n.y, r:Math.max(17, r), class:"halo"}, c);
       const spot = t => { const w = t.length * f * .47; for (const [x, y, a] of [[r + 4, f * .33, "start"], [-r - 4, f * .33, "end"], [0, r + f * .95, "middle"], [0, -r - f * .35, "middle"]]) {
         const X = n.x + x - (a === "end" ? w : a === "middle" ? w / 2 : 0), Y = n.y + y - f * .75, b = [X, Y, X + w, Y + f * .95]; if (free(b)) { taken.push(b); return {x:n.x + x, y:n.y + y, a, t}; } } };
@@ -187,6 +194,10 @@
       const e = el("g", {class:"petals"}, c); el("circle", {cx:n.x, cy:n.y, r:r * 1.25, fill:"transparent"}, e);
       for (let i = 0; i < petals; i++) el("circle", {cx:(n.x + Math.cos(i / petals * 6.2832) * r).toFixed(1), cy:(n.y + Math.sin(i / petals * 6.2832) * r).toFixed(1), r:(r * .25).toFixed(1), fill:STATUS[p.st].lv > 1 ? "none" : colour, "fill-opacity":p.st === "prob" ? .45 : 1, stroke:STATUS[p.st].lv ? colour : "none", "stroke-width":1.5}, e);
       const weak = STATUS[p.st].lv > 1; el("circle", {cx:n.x, cy:n.y, r, fill:weak ? CUT.dark : paper, class:"disc"}, c); el("circle", {cx:n.x, cy:n.y, r:r - 4, class:"rim" + (weak ? " weak" : "")}, c);
+      if (p.photo) {   /* the face fills the flower and the name goes on a paper band */
+        face(p, n.x, n.y, r - 3, c); const w = p.n.length * 6.6 + 14; el("rect", {x:n.x - w / 2, y:n.y + r * .62, width:w, height:20, rx:3, fill:paper, stroke:CUT.dark, "stroke-width":1.5}, c);
+        write(c, {l:[p.n], yr:"", fs:13.5}, `translate(${n.x} ${n.y + r * .62 + 10})`); continue;
+      }
       const lab = label({...p, yr:""}, r * 1.48, r * 1.1, n.d ? 17 : n.sib ? 16 : 23); if (lab) { write(c, lab, `translate(${n.x} ${n.y})`); if (weak) c.classList.add("weak"); }
     }
     box = {x:-half - 66, y:T - 66, w:W + 132, h:H + 132};

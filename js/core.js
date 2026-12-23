@@ -16,6 +16,7 @@ const childOf = {}, GEN = {root:0};
 const KIN = {sibs:P.root.sibs || [], half:P.root.half || [], wife:P.pf.wife};
 for (const b of [...KIN.sibs, ...KIN.half]) GEN[b] = 0;
 if (KIN.wife) GEN[KIN.wife] = 1;
+for (const i in P) if (P[i].by) GEN[i] = GEN[P[i].by];
 const lineage = id => { const out = []; for (let c = id; c; c = childOf[c]) out.unshift(c); return out; };
 const spouse = id => { const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
 const initials = p => p.n.split(/\s+/).filter(w => /^\p{Lu}/u.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
@@ -31,6 +32,7 @@ function relation(id){
 const QUARTER = {self:"#e3e2d6", tan:"#e5dac2", green:"#c8d8c3", blue:"#c4d6e3", pink:"#ebcfcb"};
 const tint = p => QUARTER[LINES[p.line].q];
 const avatar = (p, cls = "") => p.photo ? `<img class="av ${cls}" src="${p.photo}" alt="" style="object-fit:cover">` : `<span class="av ${cls}" style="background:${tint(p)}" aria-hidden="true">${esc(initials(p))}</span>`;
+const portrait = p => avatar(p, p.photo ? "big photo" : "big") + (p.photo ? `<p class="pcred">Photo: ${esc(p.pc)}</p>` : "");
 const personRow = (id, sub) => `<button class="row" data-person="${id}">${avatar(P[id])}<span><b>${esc(P[id].n)}</b><small>${esc(sub ?? [relation(id), P[id].yr].filter(Boolean).join(" · "))}</small></span></button>`;
 
 /* ---------- menus ---------- */
@@ -102,7 +104,7 @@ const eventHTML = (e, self) => `<div class="ev"><div class="meta">${esc([e.d, e.
 
 function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
-  if (p.living) return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
+  if (p.living) return `${panelHead(p.n)}${portrait(p)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div>
     <p class="story">${p.fate ? "This site shows only the name and a photo." : "This site does not show details of living people."}</p>
     <h3>Family</h3>${familyHTML(id)}`;
@@ -112,18 +114,19 @@ function personHTML(id, tab){
     story: () => `<div class="grade"><i class="sw ${p.st}"></i><span><b>${st.label}</b>${st.desc}</span></div>
       <p class="story">${esc(p.note)}</p>
       ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+      ${p.more ? `<h3>Photos</h3><div class="photos">${p.more.map(([src, t]) => `<figure><img src="${src}" alt="${esc(p.n)}. ${esc(t)}"><figcaption>${esc(t)}</figcaption></figure>`).join("")}</div><p class="pcred">Photos: ${esc(p.pc)}</p>` : ""}
       ${scans.length ? `<h3>Artifacts · ${scans.length}</h3><div class="strip">${scans.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}</button>`).join("")}</div>` : ""}
       ${evs.length ? `<h3>Life events</h3>${evs.map(e => eventHTML(e, id)).join("")}` : ""}`,
-    family: () => familyHTML(id) + (p.fam ? `<h3>Others in the records</h3><p>${esc(p.fam)}</p>` : "") + `<h3>Line of descent</h3>${lineage(id).reverse().slice(1).map(x => personRow(x)).join("")}`,
+    family: () => familyHTML(id) + (p.fam ? `<h3>Others in the records</h3><p>${esc(p.fam)}</p>` : "") + (p.by ? "" : `<h3>Line of descent</h3>${lineage(id).reverse().slice(1).map(x => personRow(x)).join("")}`),
     sources: () => (p.rec ? `<ul class="recs">${p.rec.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : `<p>No record of this person’s own has been found. The name comes from a relative’s record.</p>`)
       + (scans.length ? `<h3>Scans</h3>${scans.map(a => `<button class="doc-l" data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}, ${a.y}</button>`).join("<br>")}` : ""),
     next: () => `<h3 style="margin-top:0">What would take this line further</h3><p class="story">${esc(line.next)}</p>`
   };
-  return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}
+  return `${panelHead(p.n)}${portrait(p)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}
     <p class="meta">${esc([relation(id), p.yr].filter(Boolean).join(" · "))}</p>
     ${p.heb ? `<p class="heb" lang="he" dir="auto" style="text-align:left">${esc(p.heb)}</p>` : ""}${p.ht ? `<p class="meta">${esc(p.ht)}</p>` : ""}
-    <div class="acts"><button class="btn" data-show="${id}">Show in tree</button>${p.f || p.m ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div>
-    <div class="ptabs" role="tablist">${[["story","Story"],["family","Family"],["sources","Sources"],["next","Next step"]].map(([k, l]) => `<button role="tab" data-ptab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+    <div class="acts"><button class="btn" data-show="${p.by || id}">${p.by ? `Show ${esc(P[p.by].n.split(" ")[0])} in tree` : "Show in tree"}</button>${p.f || p.m ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div>
+    <div class="ptabs" role="tablist">${[["story","Story"],["family","Family"],["sources","Sources"],["next","Next step"]].slice(0, p.by ? 3 : 4).map(([k, l]) => `<button role="tab" data-ptab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
     <div role="tabpanel">${body[tab]()}</div>`;
 }
 function familyHTML(id){
@@ -139,7 +142,9 @@ function familyHTML(id){
   if (id === "pf" || id === wife) for (const b of half) out.push(personRow(b, "Child in this tree"));
   if (full.includes(id)) { for (const b of full) if (b !== id) out.push(personRow(b, P[b].s === "F" ? "Sister" : "Brother")); for (const b of half) out.push(personRow(b, "Half-sibling")); }
   if (inHalf) { for (const b of half) if (b !== id) out.push(personRow(b, "Sibling")); for (const b of full) out.push(personRow(b, P[b].s === "F" ? "Half-sister" : "Half-brother")); }
-  return out.join("") + (p.f || p.m || p.living ? "" : `<p class="meta">Parents not known yet.</p>`);
+  if (p.kin && !p.by) out.push(`<h3>Other relatives</h3>`);
+  for (const [k, how] of p.kin || []) out.push(personRow(k, [how, P[k].yr].join(" · ")));
+  return out.join("") + (p.f || p.m || p.living || p.by ? "" : `<p class="meta">Parents not known yet.</p>`);
 }
 function openPerson(id, tab = "story"){ openPanel(personHTML(id, tab), "person-" + id); FT.markSelected(id); }
 
@@ -197,7 +202,7 @@ function guide(){
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Select a person to read about them. “Start the chart here” puts that person at the centre.</p>
     <h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
     <h3>Empty slots</h3><p>A thin dotted cell at the end of a line means that the parents are not known yet.</p>
-    <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. Research as of 23 December 2026.</p>`, "guide");
+    <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Research as of 23 December 2026.</p>`, "guide");
 }
 $("#helpBtn").addEventListener("click", guide);
 $("#logo").addEventListener("click", e => openMenu(e.currentTarget, [{t:"How to read this tree", f:guide}, {t:"Back to the start of the tree", f:() => { closePanel(); go("tree"); FT.centreOn("root"); }}, {t:"Read the summary", f:() => { closePanel(); go("summary"); }}], i => i.f()));

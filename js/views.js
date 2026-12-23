@@ -7,7 +7,7 @@ const seg = (items, on) => items.map(([v, t]) => `<button data-v="${v}" aria-pre
   const draw = () => {
     $("#gallery").innerHTML = mode === "wall"
       ? `<div class="wall">${ARTIFACTS.map((a, i) => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="" style="${tilt(i)}"><b>${esc(a.t)}</b><small>${esc(a.k)} · ${a.y}</small></button>`).join("")}</div>`
-      : `<div class="index">${ARTIFACTS.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt=""><span>${a.y}</span><b>${esc(a.t)}</b><span>${esc(PLACES[a.p].n)} · ${esc(a.k)}</span></button>`).join("")}</div>`;
+      : `<div class="index">${ARTIFACTS.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt=""><span>${a.y}</span><b>${esc(a.t)}</b><span>${a.p ? esc(PLACES[a.p].n) + " · " : ""}${esc(a.k)}</span></button>`).join("")}</div>`;
     $("#topSeg").innerHTML = setup.artifacts.seg();
   };
   setup.artifacts = {seg:() => seg([["wall", "Gallery"], ["list", "Index"]], mode), pick:v => { mode = v; draw(); }, show:draw, click(){}};
@@ -32,7 +32,7 @@ const seg = (items, on) => items.map(([v, t]) => `<button data-v="${v}" aria-pre
     V.innerHTML = `<div class="stage"><div class="paper"><img alt="${esc(a.t + ", " + a.k)}">${a.h.map(h => `<i class="hl" style="left:${h[1]}%;top:${h[2]}%;width:${h[3]}%;height:${h[4]}%"></i>`).join("")}</div>
         <div class="vbar t"><button class="dk" data-v="x" aria-label="Close">${icon("x")}</button><span class="count">${cur + 1} / ${ARTIFACTS.length}</span><button class="dk" data-v="-1" aria-label="Previous record">${icon("left")}</button><button class="dk" data-v="1" aria-label="Next record">${icon("right")}</button></div>
         <div class="vbar b"><div class="cap">${esc(a.t)}<small>${esc(a.c)}</small></div><div class="dk"><button data-zoom=".7" aria-label="Zoom out">−</button><button class="pc" data-zoom="0" aria-label="Fit">100%</button><button data-zoom="1.45" aria-label="Zoom in">+</button></div></div></div>
-      <div class="info"><p class="meta">${esc(a.k)} · ${esc(a.d)} · ${esc(PLACES[a.p].n)}</p><h2>${esc(a.t)}</h2><p>${esc(a.x)}</p>
+      <div class="info"><p class="meta">${esc(a.k)} · ${esc(a.d)}${a.p ? " · " + esc(PLACES[a.p].n) : ""}</p><h2>${esc(a.t)}</h2><p>${esc(a.x)}</p>
         ${a.h.length ? `<h3>On the page</h3>${a.h.map((h, i) => `<button class="hb" data-h="${i}" aria-pressed="false">${icon("target")}${esc(h[0])}</button>`).join("")}` : ""}
         <h3>People in this record</h3>${ids.map(i => personRow(i)).join("")}<h3>Source</h3><p class="meta">${esc(a.c)}</p></div>`;
     const img = V.querySelector("img"); img.onload = () => { W = img.naturalWidth; H = img.naturalHeight; if (Math.max(W, H) < 1300) { const f = 1300 / Math.max(W, H); W *= f; H *= f; } paper().style.width = W + "px"; paper().style.height = H + "px"; fit(); };

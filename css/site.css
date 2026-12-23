@@ -104,6 +104,9 @@ body[data-view=tree]:is([data-chart=sky],[data-chart=cut]) #scrim{background:rgb
 .x:hover{background:#e6e7db}
 .av{display:inline-grid;place-items:center;border-radius:50%;font:italic 500 1em var(--serif);letter-spacing:-.03em;color:#3f463a;flex:none}
 .big{width:104px;height:104px;font-size:40px}
+.big.photo{width:148px;height:148px;box-shadow:0 0 0 4px #fff,0 3px 14px rgba(40,45,30,.22)}
+.photos{display:flex;gap:14px}.photos figure{margin:0;flex:1;max-width:190px}.photos img{display:block;width:100%;border-radius:9px;box-shadow:0 2px 9px rgba(40,45,30,.2)}.photos figcaption{margin-top:7px;font-size:13px}
+.pcred{margin:12px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink2)}
 #panel h2{font:500 38px/1.05 var(--serif);letter-spacing:-.025em;margin:16px 0 6px;text-wrap:balance}
 .meta{color:var(--ink2);margin:0}
 .alt{font:italic 17px/1.4 var(--serif);color:var(--ink2);margin:0 0 4px}
@@ -260,7 +263,7 @@ figure svg.mm{width:100%;height:auto;stroke:none;border-radius:4px;background:#d
   #panel{inset:auto 0 0;width:auto;height:88dvh;border-radius:26px 26px 0 0;padding-inline:22px;animation-name:up}
   @keyframes up{from{transform:translateY(60px);opacity:0}}
   .phead{margin-inline:-22px;padding-left:22px}.strip{margin-inline:-22px;padding-inline:22px}
-  #panel h2{font-size:33px}.big{width:84px;height:84px;font-size:32px}
+  #panel h2{font-size:33px}.big{width:84px;height:84px;font-size:32px}.big.photo{width:124px;height:124px}
   .wall{columns:2;column-gap:22px;padding:0 6px}
   .index button{grid-template-columns:56px 1fr;gap:4px 14px}.index img{grid-row:span 3;width:56px}
   #viewer{grid-template-columns:1fr;grid-template-rows:1fr 42dvh}.cap small{display:none}
