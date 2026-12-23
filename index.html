@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Kesin family tree</title>
+<meta name="claude:search" content="An interactive family tree. A semicircular fan chart of ancestors, a gallery of record scans with highlighted lines, a timeline, a map of places and a short written history. Pale quarters, serif names and floating white controls.">
+<meta name="description" content="Eight generations of one family, with the record behind each name.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 22a14 14 0 0 1 28 0z' fill='%23a9c0a4'/%3E%3Ccircle cx='16' cy='22' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600&family=Frank+Ruhl+Libre:wght@400&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top">
+  <button class="pill logo" id="logo" aria-haspopup="true">Kesin Family <svg class="chev"><use href="#i-chev"/></svg></button>
+  <div class="seg" id="topSeg" hidden></div>
+  <div class="right">
+    <button class="pill" id="searchBtn"><svg><use href="#i-search"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+    <button class="pill round" id="helpBtn" aria-label="How to read this tree">?</button>
+  </div>
+</header>
+
+<main>
+  <section class="view" id="v-tree"><h1 class="sr">Family tree chart</h1><svg id="tree" role="group" aria-label="Chart of ancestors"><g></g></svg></section>
+  <section class="view scroll" id="v-artifacts" hidden><h1 class="sr">Artifacts</h1><div id="gallery"></div></section>
+  <section class="view scroll" id="v-timeline" hidden><h1 class="sr">Timeline</h1><div id="timeline"></div></section>
+  <section class="view" id="v-places" hidden><h1 class="sr">Places</h1><svg id="map" role="group" aria-label="Map of places"><g></g></svg><p class="credit">Natural Earth · modern borders</p></section>
+  <section class="view scroll" id="v-summary" hidden><article id="summary"></article><nav id="ticks" aria-label="Chapters"></nav></section>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Views">
+  <i class="glide"></i>
+  <a href="#tree">Tree</a><a href="#artifacts">Artifacts</a><a href="#timeline">Timeline</a><a href="#places">Places</a><a href="#summary">Summary</a>
+</nav>
+<div class="ctl" id="ctl"></div>
+
+<div id="tip" hidden></div>
+<div id="menu" hidden></div>
+<div id="scrim" hidden></div>
+<aside id="panel" role="dialog" aria-modal="false" aria-label="Details" tabindex="-1" hidden></aside>
+<div id="palette" role="dialog" aria-label="Search" hidden>
+  <input id="q" type="search" placeholder="Find a person, a place or a record" autocomplete="off" aria-label="Search">
+  <ul id="hits"></ul>
+</div>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Record viewer" tabindex="-1" hidden></div>
+
+<svg hidden>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-full" viewBox="0 0 16 16"><path d="M6 2.5H2.5V6M10 2.5h3.5V6M6 13.5H2.5V10M10 13.5h3.5V10"/></symbol>
+  <symbol id="i-left" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></symbol>
+  <symbol id="i-target" viewBox="0 0 16 16"><circle cx="8" cy="8" r="4.5"/><path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4"/></symbol>
+</svg>
+<script src="js/people.js"></script>
+<script src="js/records.js"></script>
+<script src="js/map-data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/tree.js"></script>
+<script src="js/views.js"></script>
+</body>
+</html>
