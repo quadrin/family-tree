@@ -138,14 +138,12 @@
     for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R);
     return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
   }
-  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch.
-     A sign with no place here is left out: no licensed photo shows the Twins or the Crab clearly */
-  const SPOT = {aries:[-0.183,-0.759,0.39], taurus:[0.173,-0.761,0.355], gemini:[0.509,-0.509,0.3], cancer:[0.695,-0.186,0.36], leo:[0.768,0.185,0.35], virgo:[0.474,0.544,0.44], libra:[0.157,0.703,0.435], scorpius:[-0.186,0.695,0.38], sagittarius:[-0.509,0.509,0.44], capricornus:[-0.707,0.221,0.44], aquarius:[-0.753,-0.202,0.4], pisces:[-0.502,-0.516,0.44]};
+  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. The last number turns a figure, in degrees. */
+  const SPOT = {aries:[-.2,-.75,.36], taurus:[.19,-.76,.34], gemini:[.575,-.525,.34], cancer:[.75,-.2,.34], leo:[.76,.18,.34], virgo:[.55,.575,.4,-38], libra:[.2,.75,.34,-17], scorpius:[-.2,.75,.36], sagittarius:[-.55,.55,.4], capricornus:[-.75,.2,.36], aquarius:[-.75,-.2,.36], pisces:[-.55,-.55,.37]};
   /* one figure, large, with its name and where it comes from */
-  const SEPPHORIS = {gemini:1, cancer:1, scorpius:1, sagittarius:1}, DARK = {leo:1, virgo:1, libra:1};
   const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
-  const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>${f === "mona" ? "From the Dionysus floor of a Roman house at Sepphoris" : SEPPHORIS[f] ? "Synagogue floor at Sepphoris, 5th century" : "Synagogue floor at Hammat Tiberias, 4th century"}</p><p class="by">${SIGN_CREDIT[f === "mona" ? "mona" : SEPPHORIS[f] ? "tz" : DARK[f] ? "ht1" : "ht2"]}</p><button class="btn">Close</button>`; big.showModal(); };
-  const placed = (f, x, y, z, name) => { const e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:"fig", tabindex:0, role:"button", "aria-label":name + ", see it larger"}, g); e.innerHTML = `<title>${name}</title>`;
+  const figure = (f, name) => { const he = SIGNS.find(s => s[0] === f)?.[1]; big.className = he ? "sign" : ""; big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}${he ? ` <span lang="he" dir="rtl">${he}</span>` : ""}</h2><p>${he ? "One of the twelve signs of the year" : "From the Dionysus floor of a Roman house at Sepphoris"}</p><p class="by">${SIGN_CREDIT[he ? "zodiac" : "mona"]}</p><button class="btn">Close</button>`; big.showModal(); };
+  const placed = (f, x, y, z, name, turn) => { const e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:f === "mona" ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), tabindex:0, role:"button", "aria-label":name + ", see it larger"}, g); e.innerHTML = `<title>${name}</title>`;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
   function sky(tree){
     const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
@@ -157,7 +155,7 @@
     const ring = (r, c) => el("circle", {r, class:c}, g);
     ring(R + 14, "dome"); ring(R + 5, "rimline");
     /* the twelve signs, behind the stars */
-    SIGNS.forEach(([f, , name]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z, name); });
+    SIGNS.forEach(([f, , name]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, name, SPOT[f][3]); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */
@@ -265,10 +263,9 @@
   const of = e => e.target.closest(".cell")?.dataset.id;
   svg.addEventListener("click", e => { const id = of(e); if (id && !pz.moved) { FT.kinLight(id); openPerson(id); } });
   svg.addEventListener("keydown", e => { const id = of(e); if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); FT.kinLight(id); openPerson(id); } });
-  /* a person's own family: light the links to parents, children and partner, with one note for each */
-  FT.kinLight = id => { if (S.kind !== "sky") return; const own = bonds[id] || [], q = i => [Math.min(9, GEN[i] || 0), LINES[P[i].line].q]; FT.sound?.way([q(id), ...own.map(([, i]) => q(i))]);
+  /* a person's own family: light the links to parents, children and partner */
+  FT.kinLight = id => { if (S.kind !== "sky") return; const own = bonds[id] || [];
     for (const [e, i] of own) { e.classList.add("lit"); cells[i]?.classList.add("near"); setTimeout(() => { e.classList.remove("lit"); cells[i]?.classList.remove("near"); }, 3200); } };
-  let last = null; svg.addEventListener("pointerover", e => { const id = of(e) || null; if (id === last) return; last = id; if (id && S.kind === "sky" && !svg.classList.contains("drag")) { FT.sound?.star(GEN[id] || 0, LINES[P[id].line].q, .5);} });
   svg.addEventListener("pointermove", e => {
     const id = of(e); if (!id || e.pointerType === "touch" || svg.classList.contains("drag")) return hideTip();
     if (S.kind === "sky") { for (const i in bonds) for (const [e] of bonds[i]) e.classList.remove("up"); for (const [e] of bonds[id] || []) e.classList.add("up"); return showTip(e, `${esc(P[id].n)}<small>${esc(P[id].fate ? "" : P[id].living ? "Living" : [P[id].yr, P[id].st === "doc" ? "" : STATUS[P[id].st].label].filter(Boolean).join(" · "))}</small>`); }

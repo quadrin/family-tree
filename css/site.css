@@ -287,7 +287,6 @@ figure svg.mm{width:100%;height:auto;stroke:none;border-radius:4px;background:#d
 .top .pill,.top .right,.tabs,body[data-view=tree] .ctl{display:none!important}.top #topSeg{top:18px}
 #bar{position:fixed;left:18px;top:16px;z-index:30;display:flex;gap:4px;transition:opacity .6s}#bar.quiet:not(:hover):not(:focus-within){opacity:.22}
 #bar button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}#bar button:hover,#bar button[aria-expanded=true]{background:color-mix(in srgb,currentColor 13%,transparent)}#bar svg{width:20px;height:20px}
-#soundBtn[aria-pressed=true] .off{display:none}
 body[data-view=tree]:is([data-chart=sky],[data-chart=cut]) #bar button{color:#f4ecd0}
 #sheet{position:fixed;left:18px;top:66px;z-index:41;width:min(330px,calc(100vw - 36px));max-height:calc(100dvh - 86px);overflow:auto;padding:18px;border-radius:14px;background:#0f1d3c;color:#f4ecd0;border:1px solid #d8c99a55;font-size:14.500px;display:grid;gap:16px}#sheet[hidden]{display:none}
 #sheet h2{margin:0 0 6px;font:500 13px var(--sans);color:#b9c2d8}.opts>div{display:flex;flex-wrap:wrap;gap:4px}
@@ -305,3 +304,6 @@ body[data-view=tree]:is([data-chart=sky],[data-chart=cut]) #bar button{color:#f4
 .rimline,.spoke{pointer-events:none}
 .fig{opacity:.3}
 #figure .by{font-size:13px;line-height:1.45;color:#b9c2d8}#figure a{color:inherit}
+
+.fig.sign{opacity:.62}.fig.sign:hover,.fig.sign:focus-visible{opacity:.9}
+#figure.sign img{background:radial-gradient(circle closest-side,#14264a 99.6%,transparent);padding:14%;box-sizing:border-box}#figure h2 span{font-family:"Frank Ruhl Libre",serif;font-weight:400;margin-left:.3em}
