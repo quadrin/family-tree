@@ -77,14 +77,15 @@
     const p = P[tree.id], e = cell(tree, g); el("circle", {r:56, class:"root"}, e);
     if (p.photo) face(p, 0, 0, 51, e);
     else write(e, label(p, 92, 62, 23), "");
-    /* brothers, half-siblings and the second marriage, in the open space below the centre */
+    /* brothers, half-siblings and the second marriages, in the open space below the centre */
     const near = kinOf(tree), disc = (id, x, y) => { const s = cell({id}, g); el("circle", {cx:x, cy:y, r:37, class:"root"}, s); write(s, label(P[id], 62, 42, 15), `translate(${x} ${y})`); Y1 = Math.max(Y1, y + 62); };
     const note = (t, x, y) => el("text", {x, y, class:"kin"}, g).textContent = t;
     near.sibs.forEach((id, i, a) => disc(id, (i - (a.length - 1) / 2) * 92, 98));
     if (near.half.length) {
-      const row = [near.wife, ...near.half].filter(Boolean), x = i => (i - (row.length - 1) / 2) * 92, y = near.sibs.length ? 204 : 98;
+      const row = [near.wife, ...near.half].filter(Boolean), x = i => (i - (row.length - 1) / 2) * 92 - (near.husband ? 58 : 0), y = near.sibs.length ? 204 : 98;
       el("path", {d:`M${x(0)} ${y}H${x(row.length - 1)}`, class:"link"}, g); row.forEach((id, i) => disc(id, x(i), y));
       if (near.wife) note("Max’s wife", x(0), y + 53); note(near.half.length > 1 ? "Half-siblings" : "Half-sibling", (x(near.wife ? 1 : 0) + x(row.length - 1)) / 2, y + 53);
+      if (near.husband) { const hx = x(row.length - 1) + 116; disc(near.husband, hx, y); note("Wendy’s husband", hx, y + 53); }
     }
     box = {x:-X, y:Y0, w:2 * X, h:Y1 - Y0};
   }
@@ -97,10 +98,11 @@
       const e = cell(n, g), p = P[n.id]; el("rect", {x:n.x, y:n.y, width:cw, height:ch, rx:15, fill:n.d ? fill(n) : "#fff"}, e);
       write(e, label(p, cw - 26, ch - 8, 17, true), `translate(${n.x + cw / 2} ${n.y + ch / 2})`);
     }
-    let top = 0; const near = kinOf(tree), m = cw + (dx - cw) / 2, dad = all.find(n => n.id === "pf");
+    let top = 0; const near = kinOf(tree), m = cw + (dx - cw) / 2, dad = all.find(n => n.id === "pf"), mum = all.find(n => n.id === "pm");
     const card = (id, x, y, to) => { const s = cell({id}, g); top = Math.min(top, y); el("path", {class:"link", d:x ? `M${x + 30} ${y + ch}V${to}` : `M${cw} ${y + ch / 2}H${m}V${to}`}, links); el("rect", {x, y, width:cw, height:ch, rx:15, fill:"#fff"}, s); write(s, label(P[id], cw - 26, ch - 8, 17, true), `translate(${x + cw / 2} ${y + ch / 2})`); };
     near.sibs.forEach((id, i) => card(id, 0, tree.y + (i % 2 ? dy : -dy) * (1 + (i >> 1)), tree.y + ch / 2));
     if (near.wife && dad) { card(near.wife, dx, dad.y - dy, dad.y); near.half.forEach((id, i) => card(id, 0, Math.min(dad.y, tree.y - dy * near.sibs.length) - dy * (i + 1), dad.y + ch / 2)); el("path", {class:"link", d:`M${m} ${dad.y - dy + ch / 2}H${dx}M${m} ${dad.y + ch / 2}H${dx}`}, links); }
+    if (near.husband && mum) card(near.husband, dx, mum.y + dy, mum.y + ch);
     box = {x:0, y:top, w:Math.max(...all.map(n => n.x)) + cw, h:row * dy - top};
   }
   /* a number from 0 to 1 that is always the same for the same words */
@@ -121,7 +123,7 @@
     for (let i = 0; i < 260; i++) { const [x, y] = at(Math.sqrt(chance("r" + i)) * (R - 8), chance("a" + i) * 6.2832); el("circle", {cx:x.toFixed(1), cy:y.toFixed(1), r:(.5 + chance("m" + i) * 1.1).toFixed(1)}, dust); }
     for (let d = 1; d <= deep; d++) el("ellipse", {rx:far(d) * sx, ry:far(d), class:"grid"}, g);
     for (let i = 0; i < 12; i++) { const [x, y] = at(R, i * Math.PI / 6); el("path", {d:`M0 0L${x} ${y}`, class:"grid"}, g); }
-    /* brothers, half-siblings and the second marriage go in the widest empty places near the centre */
+    /* brothers, half-siblings and the second marriages go in the widest empty places near the centre */
     const near = all.filter(n => n.d && n.d < 3).map(n => [n.x, n.y]), kin = [], fam = kinOf(tree), dad = all.find(n => n.id === "pf");
     const seat = (id, by, ties, r) => {
       let best; for (let i = 0; i < 48; i++) { const o = at(r, i * Math.PI / 24), p = [by.x + o[0], by.y + o[1]], s = Math.min(Math.hypot(...p) * .8, ...near.map(q => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5))); if (!best || s > best.s) best = {s, p}; }
@@ -129,6 +131,7 @@
     };
     for (const id of fam.sibs) seat(id, tree, [tree], 66);
     if (fam.wife && dad) { const w = seat(fam.wife, dad, [dad], 62); for (const id of fam.half) seat(id, w, [w, dad], 62); }
+    const mum = all.find(n => n.id === "pm"); if (fam.husband && mum) seat(fam.husband, mum, [mum], 62);
     const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g);
     for (const n of all) for (const k of n.kids) lines[k.id] = el("path", {d:`M${n.x} ${n.y}L${k.x} ${k.y}`, stroke:col(k), class:"web " + P[k.id].st}, web);
     for (const k of kin) for (const t of k.ties) el("path", {d:`M${t.x} ${t.y}L${k.x} ${k.y}`, stroke:SKY.self, class:"web"}, web);
@@ -186,6 +189,7 @@
     const kin = [], fam = kinOf(tree), dad = all.find(n => n.id === "pf"), add = (id, x, y, from, w = 6) => { const k = {id, d:0, sib:true, x, y, kids:[]}; kin.push(k); limb(from, k, w, true); return k; };
     fam.sibs.forEach((id, i) => add(id, (i % 2 ? 1 : -1) * 142 * (1 + (i >> 1)), 26, {x:0, y:78}, 7));
     if (fam.wife && dad) { const w = add(fam.wife, dad.x - 142, dad.y - 4, dad); fam.half.forEach((id, i) => add(id, w.x + (i - (fam.half.length - 1) / 2) * 112, -4, {x:w.x, y:w.y + 36})); }
+    const mum = all.find(n => n.id === "pm"); if (fam.husband && mum) add(fam.husband, mum.x + 142, mum.y - 4, mum);
     /* the flowers: whole paper for a record, thinner paper for weaker evidence */
     for (const n of [...all, ...kin]) {
       const r = n.sib ? 40 : rad(n.d);

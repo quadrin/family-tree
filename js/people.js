@@ -1,6 +1,6 @@
 /* The people. Living people have a name and a place in the tree, and nothing else:
    no dates, places, notes or records. The same rule applies when it is not known
-   if a person is living (fate:"unknown"). sibs, half and wife hold close
+   if a person is living (fate:"unknown"). sibs, half, wife and husband hold close
    family who are not ancestors. Grades: doc, fam, prob, poss, hyp (see STATUS).
    To add a portrait, put the picture in img/people/ and add photo:"img/people/name.jpg"
    and pc, the credit line that shows under it.
@@ -36,8 +36,9 @@ josephK:{n:"Joseph Kesin", living:1, sib:1, s:"M", st:"fam", line:"self", f:"pf"
 elenaKJ:{n:"Elena Kesin-Jiang", living:1, sib:1, rel:"Half-sibling", st:"fam", line:"self", f:"pf", m:"nora"},
 rainierKJ:{n:"Rainier Kesin-Jiang", living:1, sib:1, rel:"Half-sibling", st:"fam", line:"self", f:"pf", m:"nora"},
 nora:{n:"Nora Jiang", v:"Xiaotang (Nora) Jiang", living:1, rel:"Married to Max Kesin", st:"fam", line:"self"},
+aaronD:{n:"Aaron Dukes", living:1, rel:"Married to Wendy Dukes", st:"fam", line:"self"},
 pf:{n:"Max Kesin", wife:"nora", living:1, s:"M", st:"fam", line:"self", f:"pff", m:"elena"},
-pm:{n:"Wendy Goldenberg", living:1, s:"F", st:"fam", line:"self", f:"pmf", m:"pmm"},
+pm:{n:"Wendy Dukes", husband:"aaronD", living:1, s:"F", st:"fam", line:"self", f:"pmf", m:"pmm"},
 pff:{n:"Sergei Vorobyev", photo:"img/people/sergei.jpg", pc:"Family photo", living:1, fate:"unknown", s:"M", st:"fam", line:"vor"},
 pmf:{n:"Bernard Goldenberg", living:1, s:"M", st:"doc", line:"gold", f:"louis", m:"frances"},
 pmm:{n:"Gloria Moskowitz", living:1, s:"F", st:"doc", line:"iasiM", f:"simon", m:"bessie"},
@@ -98,7 +99,7 @@ beylaR:{n:"Beyla Rozenbaum", s:"F", st:"hyp", line:"mie", note:"Szaja’s wife. 
 joselH:{n:"Josel Hersz", s:"M", st:"prob", line:"mie", note:"He is named as Genia’s father in her 1871 death act. Josel Hersz Rozenbaum (b. 1842), her son, carried his name."},
 chajaG:{n:"Chaja Genia", s:"F", st:"prob", line:"mie", note:"She is named as Genia’s mother in her 1871 death act."},
 srol:{n:"Srol Bibergał", s:"M", st:"doc", line:"mie", f:"michelM", m:"feyga", yr:"d. by 1833", d:"Before 1833 (probably before 1826)", note:"He is “the late Srol” in his son Hersz’s 1833 marriage act. He may be the tailor Sroel Michelowicz Blusztayn, who died in 1823. That is possible, not proven."},
-beyla:{n:"Beyla Bibergał", s:"F", st:"doc", line:"mie", f:"joselI", m:"ita", yr:"d. 1833", b:"c. 1763–80", d:"12 Jan 1833, Międzyrzec, a widow", note:"Her death act names her parents, Josel and Ita. Her sons Herszko and Leyzor declared it. The names Srol, Beyla, Josel and Ita recur among her grandchildren.", rec:["Międzyrzec deaths 1833, act 3"]},
+beyla:{n:"Beyla Bibergał", s:"F", st:"doc", line:"mie", f:"joselI", m:"ita", yr:"d. 1833", b:"c. 1763–80", d:"9 Jan 1833, Międzyrzec, a widow, aged 70 in the act", note:"Her death act names her parents, Josel and Ita. Herszko and Leyzor Bibergał declared it. The act calls them neighbours. Other records name Hersz and Leyzor as sons of Srol and Beyla, so they were probably her sons. The names Srol, Beyla, Josel and Ita recur among her grandchildren.", rec:["Międzyrzec deaths 1833, act 3"]},
 aron:{n:"Aron Kandel", s:"M", st:"doc", line:"mie", yr:"d. by 1833", d:"Before Feb 1833", note:"“The late Aron” in his daughter’s 1833 marriage. Which Aron Kandel he was is open. One candidate is Aron Hersz, a capmaker who died in 1816."},
 marya:{n:"Marya Kandel", v:"Maria; possibly Marya Moszkówna", s:"F", st:"doc", line:"mie", f:"moszkoW", m:"itaW", d:"Possibly 1834", note:"Alive at her daughter’s wedding in 1833. Aizyk (c. 1813–1883) and Szymon (c. 1824–1891), “sons of Aron and Maria Kandel”, were probably her sons."},
 michelM:{n:"Michel Michelowicz", s:"M", st:"poss", line:"mie", f:"moszkoM", note:"Father of Sroel Michelowicz Blusztayn. He is an ancestor only if Sroel and Srol Bibergał were one man."},

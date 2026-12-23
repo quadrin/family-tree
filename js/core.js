@@ -13,9 +13,9 @@ const tilt = i => `--r:${[-2.2, 1.6, -1, 2.4, -1.7, .9][i % 6]}deg`;
 /* ---------- relations ---------- */
 const childOf = {}, GEN = {root:0};
 (function walk(id){ for (const k of ["f","m"]) { const p = P[id][k]; if (p) { childOf[p] = id; GEN[p] = GEN[id] + 1; walk(p); } } })("root");
-const KIN = {sibs:P.root.sibs || [], half:P.root.half || [], wife:P.pf.wife};
+const KIN = {sibs:P.root.sibs || [], half:P.root.half || [], wife:P.pf.wife, husband:P.pm.husband};
 for (const b of [...KIN.sibs, ...KIN.half]) GEN[b] = 0;
-if (KIN.wife) GEN[KIN.wife] = 1;
+for (const i of [KIN.wife, KIN.husband]) if (i) GEN[i] = 1;
 for (const i in P) if (P[i].by) GEN[i] = GEN[P[i].by];
 const lineage = id => { const out = []; for (let c = id; c; c = childOf[c]) out.unshift(c); return out; };
 const spouse = id => { const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
@@ -133,11 +133,13 @@ function familyHTML(id){
   const p = P[id], sp = spouse(id), out = [];
   if (p.f) out.push(personRow(p.f, "Father" + (P[p.f].st === "doc" || P[p.f].living ? "" : " · " + STATUS[P[p.f].st].label.toLowerCase())));
   if (p.m) out.push(personRow(p.m, "Mother" + (P[p.m].st === "doc" || P[p.m].living ? "" : " · " + STATUS[P[p.m].st].label.toLowerCase())));
-  if (sp) out.push(personRow(sp, "Married, or the other parent"));
+  if (sp) out.push(personRow(sp, p.wife || p.husband || P[sp].wife || P[sp].husband ? "The other parent" : "Married, or the other parent"));
   if (childOf[id]) out.push(personRow(childOf[id], "Child in this tree"));
-  const {sibs, half, wife} = KIN, inHalf = half.includes(id), full = ["root", ...sibs];
+  const {sibs, half, wife, husband} = KIN, inHalf = half.includes(id), full = ["root", ...sibs];
   if (id === "pf" && wife) out.push(personRow(wife, "Married"));
   if (id === wife) out.push(personRow("pf", "Married"));
+  if (id === "pm" && husband) out.push(personRow(husband, "Married"));
+  if (id === husband) out.push(personRow("pm", "Married"));
   if (childOf[id] === "root") for (const b of sibs) out.push(personRow(b, "Child in this tree"));
   if (id === "pf" || id === wife) for (const b of half) out.push(personRow(b, "Child in this tree"));
   if (full.includes(id)) { for (const b of full) if (b !== id) out.push(personRow(b, P[b].s === "F" ? "Sister" : "Brother")); for (const b of half) out.push(personRow(b, "Half-sibling")); }
