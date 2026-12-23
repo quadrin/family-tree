@@ -106,7 +106,6 @@ function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
   if (p.living) return `${panelHead(p.n)}${portrait(p)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div>
-    ${p.fate ? `<p class="story">This site shows only the name and a photo.</p>` : ""}
     <h3>Family</h3>${familyHTML(id)}`;
   const scans = ARTIFACTS.filter(a => a.w.includes(id)), evs = EVENTS.filter(e => e.w.includes(id));
   const facts = [["Born", p.b], ["Died", p.d], ["Lived", p.pl], ["Work", p.occ]].filter(f => f[1]);
@@ -202,7 +201,7 @@ function guide(){
     <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
     <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Select a person to read about them and to light the lines to their own family. “Start the chart here” draws only that person and their ancestors.</p>
-    ${FT.skyNotes?.() ? `<h3>The zodiac figures</h3><p>${FT.skyNotes()}</p>` : ""}<h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
+    ${FT.skyNotes?.() ? `<h3>The zodiac figures</h3><p>${FT.skyNotes()}</p>` : ""}
     <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");
 }
