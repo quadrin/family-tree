@@ -97,7 +97,7 @@ const eventHTML = (e, self) => `<div class="ev"><div class="meta">${esc([e.d, e.
 
 function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
-  if (p.living) return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2><p class="meta">Living</p>
+  if (p.living) return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2><p class="meta">${esc([relation(id), "Living"].filter(Boolean).join(" · "))}</p>
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div>
     <p class="story">This site does not show details of living people.</p>
     <h3>Family</h3>${familyHTML(id)}`;
@@ -150,7 +150,7 @@ const palette = $("#palette"), q = $("#q"), hits = $("#hits"); let at = 0;
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").toLowerCase();
 function search(){
   const v = norm(q.value.trim()), ok = s => norm(s).includes(v);
-  const people = Object.keys(P).filter(i => !P[i].living && ok(P[i].n + " " + (P[i].v || ""))).sort((a, b) => GEN[a] - GEN[b]).slice(0, v ? 8 : 6);
+  const people = Object.keys(P).filter(i => ok(P[i].n + " " + (P[i].v || ""))).sort((a, b) => GEN[a] - GEN[b]).slice(0, v ? 8 : 6);
   const places = v ? Object.keys(PLACES).filter(i => ok(PLACES[i].n + " " + PLACES[i].r)).slice(0, 4) : [];
   const scans = v ? ARTIFACTS.filter(a => ok(a.t + " " + a.k + " " + a.y)).slice(0, 5) : [];
   hits.innerHTML = [...people.map(i => personRow(i)),
@@ -182,7 +182,7 @@ function guide(){
     ${["doc","prob","poss","hyp"].map(s => `<div class="grade" style="background:none;padding:6px 0;margin:0"><i class="sw ${s}"></i><span><b>${STATUS[s].label}</b>${STATUS[s].desc}</span></div>`).join("")}
     <h3>Colours</h3><p>Each quarter of the chart is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. The narrow tan cell is a line that is not traced.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Select a person to read about them. “Start the chart here” puts that person at the centre.</p>
-    <h3>Living people</h3><p>Living people have a place in the chart but no name, date or detail.</p>
+    <h3>Living people</h3><p>Living people have a name and a place in the chart, but no dates or details.</p>
     <h3>Empty slots</h3><p>A thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. Research as of 23 December 2026.</p>`, "guide");
 }

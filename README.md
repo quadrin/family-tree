@@ -18,7 +18,7 @@ To add a portrait, put the picture in `img/people/` and add `photo:"img/people/n
 
 ## Living people
 
-This repository has no names, dates or details of living people, other than the first name at the centre of the chart. Keep it that way: the history of a public repository is public too.
+Living people have a name and a place in the tree, and nothing else. Do not add their dates, places, photos or records: the history of a public repository is public too.
 
 ## Credits
 

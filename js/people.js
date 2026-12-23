@@ -1,5 +1,5 @@
-/* The people. This file holds NO details of living people: they appear only by
-   their place in the tree. Grades: doc, fam, prob, poss, hyp (see STATUS).
+/* The people. Living people have a name and a place in the tree, and nothing else:
+   no dates, places, notes or records. Grades: doc, fam, prob, poss, hyp (see STATUS).
    To add a portrait, put the picture in img/people/ and add photo:"img/people/name.jpg". */
 window.FT = window.FT || {};
 
@@ -14,7 +14,7 @@ FT.STATUS = {
 /* q = quarter of the fan (sets the colour), next = the record that would take the line further */
 FT.LINES = {
   self:{name:"Close family", q:"self"},
-  vor:{name:"Paternal grandfather’s line", q:"tan", next:"Family knowledge of his parents."},
+  vor:{name:"Vorobyev", q:"tan", next:"Family knowledge of his parents."},
   khar:{name:"Mezisko · Kublanovsky · Kirkilevich", q:"green", next:"Kharkiv marriage act 91 of 1924 would prove that Yevsei was Ovsei-Leiba. Beyond Orel, the 1834 and 1850 Raguva lists are the next step."},
   gold:{name:"Goldenberg · Vogel", q:"blue", next:"Ghitla Iticovici’s stone at Montefiore, Block 84. Its Hebrew line may name Nettie Rosenfeld’s father."},
   gal:{name:"Rang · Rauch · Fruchter", q:"blue", next:"The free Przemyśl books are exhausted. The Franciscan cadastre is the next source."},
@@ -24,12 +24,12 @@ FT.LINES = {
 };
 
 FT.P = {
-root:{n:"Alex", living:1, st:"fam", line:"self", f:"pf", m:"pm"},
-pf:{n:"Father", living:1, s:"M", st:"fam", line:"self", f:"pff", m:"elena"},
-pm:{n:"Mother", living:1, s:"F", st:"fam", line:"self", f:"pmf", m:"pmm"},
-pff:{n:"Grandfather", living:1, s:"M", st:"fam", line:"vor"},
-pmf:{n:"Grandfather", living:1, s:"M", st:"doc", line:"gold", f:"louis", m:"frances"},
-pmm:{n:"Grandmother", living:1, s:"F", st:"doc", line:"iasiM", f:"simon", m:"bessie"},
+root:{n:"Alex Kesin", living:1, st:"fam", line:"self", f:"pf", m:"pm"},
+pf:{n:"Max Kesin", living:1, s:"M", st:"fam", line:"self", f:"pff", m:"elena"},
+pm:{n:"Wendy Goldenberg", living:1, s:"F", st:"fam", line:"self", f:"pmf", m:"pmm"},
+pff:{n:"Sergei Vorobyev", living:1, s:"M", st:"fam", line:"vor"},
+pmf:{n:"Bernard Goldenberg", living:1, s:"M", st:"doc", line:"gold", f:"louis", m:"frances"},
+pmm:{n:"Gloria Moskowitz", living:1, s:"F", st:"doc", line:"iasiM", f:"simon", m:"bessie"},
 
 elena:{n:"Elena Mezisko", v:"Yelena", s:"F", st:"doc", line:"khar", f:"mikhail", m:"sofia", yr:"1954–2019", b:"20 Sep 1954, Ukraine", d:"31 Mar or 1 Apr 2019, Bellevue, Washington", occ:"Economist", note:"She graduated as an economist in 1977 and moved with her family to Seattle in 1989.", rec:["Obituary, April 2019","King County death notice"]},
 mikhail:{n:"Mikhail Mezisko", v:"Mendel Yevseyevich; Michael", s:"M", st:"doc", line:"khar", f:"yevsei", m:"raisa", yr:"1924–2009", b:"4 Oct 1924, Kharkiv (military records: 19 Oct)", d:"20 May 2009, Bellevue, Washington", occ:"WWII lieutenant; reconnaissance chief, 795th Artillery Regiment, 82nd Rifle Division", note:"He was awarded the Order of the Red Star in 1945. His birth was registered in Kharkiv on 29 Oct 1924. He is buried beside Sofia at Herzl Memorial Park, Seattle.", fam:"Very probably the brother of Semyon Yevseyevich Mezisko (1926–1985), also an officer, buried in Kharkiv.", rec:["Pamyat Naroda award records","Kharkiv birth index R-6532/21/290","Herzl Memorial Park stone"]},
