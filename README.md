@@ -1,6 +1,6 @@
 # Kesin family tree
 
-A static website: a chart with four forms (fan, pedigree, star atlas, paper-cut), record scans, a timeline, a map of the moves between towns, and a written summary. There is no build step.
+A static website: a chart with four forms (star atlas, which opens first, then fan, pedigree and paper-cut), record scans, a timeline, a map of the moves between towns, and a written summary. There is no build step.
 
 ## See it on your computer
 

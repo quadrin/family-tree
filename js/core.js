@@ -199,11 +199,11 @@ function guide(){
   openPanel(`${panelHead("How to read this tree")}<h2>How to read this tree</h2>
     <p class="story">Each name stands on a record, and the colour shows how strong that record is.</p>
     ${["doc","prob","poss","hyp"].map(s => `<div class="grade" style="background:none;padding:6px 0;margin:0"><i class="sw ${s}"></i><span><b>${STATUS[s].label}</b>${STATUS[s].desc}</span></div>`).join("")}
-    <h3>Colours</h3><p>Each quarter of the chart is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. The narrow tan cell is a line that is not traced.</p>
-    <h3>Four ways to draw it</h3><p>Use the chart menu at the bottom right. <b>Fan chart</b> and <b>Pedigree</b> give the most detail. In the <b>Star atlas</b>, a brighter star has better evidence, and an open circle is only an idea. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
+    <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
+    <h3>Four ways to draw it</h3><p>Use the chart menu at the bottom right. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Select a person to read about them. “Start the chart here” puts that person at the centre.</p>
     <h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
-    <h3>Empty slots</h3><p>A thin dotted cell at the end of a line means that the parents are not known yet.</p>
+    <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");
 }
 $("#helpBtn").addEventListener("click", guide);

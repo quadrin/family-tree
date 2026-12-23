@@ -1,8 +1,8 @@
-/* The chart: a 210 degree fan, a pedigree, a star atlas or a paper-cut. */
+/* The chart: a star atlas (the one that opens first), a 210 degree fan, a pedigree or a paper-cut. */
 {
   const svg = $("#tree"), g = svg.firstElementChild;
-  const S = {root:"root", kind:"fan", level:2, gens:9, cutGens:4, sel:null};
-  const KINDS = {fan:"Fan chart", ped:"Pedigree", sky:"Star atlas", cut:"Paper-cut"};
+  const S = {root:"root", kind:"sky", level:2, gens:9, cutGens:4, sel:null};
+  const KINDS = {sky:"Star atlas", fan:"Fan chart", ped:"Pedigree", cut:"Paper-cut"};
   const gens = () => S.kind === "cut" ? S.cutGens : S.gens;
   const kinOf = tree => tree.id === "root" ? KIN : {sibs:[], half:[]};
   const LEVELS = [{v:1, t:"Documented and probable"}, {v:2, t:"Include possible"}, {v:3, t:"Include hypotheses"}];
@@ -112,7 +112,7 @@
   const SKY = {self:"#f4ecd0", tan:"#f3d58c", green:"#a9d6a4", blue:"#9cc9ea", pink:"#f0b9c4"}, MAG = {doc:13, fam:13, prob:8.5, poss:6, hyp:4};
   function star(x, y, r){ let d = ""; for (let i = 0; i < 16; i++) { const q = i % 2 ? r * .36 : i % 4 ? r * .72 : r, a = i * Math.PI / 8; d += (i ? "L" : "M") + (x + Math.cos(a) * q).toFixed(1) + " " + (y + Math.sin(a) * q).toFixed(1); } return d + "Z"; }
   function sky(tree){
-    weigh(tree); const all = flat(tree), deep = Math.max(2, ...all.map(n => n.d)), far = d => d < 3 ? [0, 104, 184][d] : 184 + (d - 2) * 64, R = far(deep) + 40;
+    weigh(tree); const all = flat(tree), deep = Math.max(2, ...all.map(n => n.d)), roomy = phone() ? 1.3 : 1, far = d => (d < 3 ? [0, 104, 184][d] : 184) * roomy + Math.max(0, d - 2) * 64, R = far(deep) + 40;
     const sx = Math.max(.8, Math.min(1.5, (innerWidth - 80) / Math.max(300, innerHeight - 170))), at = (r, a) => [Math.cos(a) * r * sx, Math.sin(a) * r];
     (function spread(n, a0, a1){
       const a = (a0 + a1) / 2; n.a = a; [n.x, n.y] = n.d ? at(far(n.d) + (chance(n.id) - .5) * 24, a) : [0, 0];
@@ -129,9 +129,9 @@
       let best; for (let i = 0; i < 48; i++) { const o = at(r, i * Math.PI / 24), p = [by.x + o[0], by.y + o[1]], s = Math.min(Math.hypot(...p) * .8, ...near.map(q => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.5))); if (!best || s > best.s) best = {s, p}; }
       near.push(best.p); const n = {id, d:0, x:best.p[0], y:best.p[1], kids:[], ties}; kin.push(n); return n;
     };
-    for (const id of fam.sibs) seat(id, tree, [tree], 66);
-    if (fam.wife && dad) { const w = seat(fam.wife, dad, [dad], 62); for (const id of fam.half) seat(id, w, [w, dad], 62); }
-    const mum = all.find(n => n.id === "pm"); if (fam.husband && mum) seat(fam.husband, mum, [mum], 62);
+    for (const id of fam.sibs) seat(id, tree, [tree], 66 * roomy);
+    if (fam.wife && dad) { const w = seat(fam.wife, dad, [dad], 62 * roomy); for (const id of fam.half) seat(id, w, [w, dad], 62 * roomy); }
+    const mum = all.find(n => n.id === "pm"); if (fam.husband && mum) seat(fam.husband, mum, [mum], 62 * roomy);
     const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g);
     for (const n of all) for (const k of n.kids) lines[k.id] = el("path", {d:`M${n.x} ${n.y}L${k.x} ${k.y}`, stroke:col(k), class:"web " + P[k.id].st}, web);
     for (const k of kin) for (const t of k.ties) el("path", {d:`M${t.x} ${t.y}L${k.x} ${k.y}`, stroke:SKY.self, class:"web"}, web);

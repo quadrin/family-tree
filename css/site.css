@@ -251,6 +251,7 @@ figure svg.mm{width:100%;height:auto;stroke:none;border-radius:4px;background:#d
 #ticks:hover button{color:var(--ink2)}
 
 @media (max-width:1180px){#ticks{display:none}.credit{bottom:72px;left:auto;right:20px;transform:none}}
+@media (max-width:1010px){.ctl{bottom:72px}}
 @media (max-width:820px){
   .top{padding:12px}.pill,.zoom{height:42px;border-radius:21px}.pill.round{width:42px}
   #searchBtn span,#searchBtn kbd{display:none}#searchBtn{width:42px;padding:0;justify-content:center}
