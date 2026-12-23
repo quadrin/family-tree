@@ -1,5 +1,5 @@
 /* Shared helpers: family relations, menus, pan and zoom, the person panel, search and the hash router. */
-const {P, LINES, STATUS, PLACES, ARTIFACTS, EVENTS, CHAPTERS} = FT;
+const {P, LINES, STATUS, PLACES, ARTIFACTS, EVENTS, MOVES, CHAPTERS} = FT;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const icon = n => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -13,10 +13,15 @@ const tilt = i => `--r:${[-2.2, 1.6, -1, 2.4, -1.7, .9][i % 6]}deg`;
 /* ---------- relations ---------- */
 const childOf = {}, GEN = {root:0};
 (function walk(id){ for (const k of ["f","m"]) { const p = P[id][k]; if (p) { childOf[p] = id; GEN[p] = GEN[id] + 1; walk(p); } } })("root");
+const KIN = {sibs:P.root.sibs || [], half:P.root.half || [], wife:P.pf.wife};
+for (const b of [...KIN.sibs, ...KIN.half]) GEN[b] = 0;
+if (KIN.wife) GEN[KIN.wife] = 1;
 const lineage = id => { const out = []; for (let c = id; c; c = childOf[c]) out.unshift(c); return out; };
 const spouse = id => { const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
 const initials = p => p.n.split(/\s+/).filter(w => /^\p{Lu}/u.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
 function relation(id){
+  if (P[id].rel) return P[id].rel;
+  if (P[id].sib) return P[id].s === "F" ? "Sister" : "Brother";
   const g = GEN[id]; if (!g) return "The person at the centre";
   const base = (g > 1 ? "grand" : "") + (P[id].s === "F" ? "mother" : "father"), n = g - 2;
   if (n < 1) return base[0].toUpperCase() + base.slice(1);
@@ -97,9 +102,9 @@ const eventHTML = (e, self) => `<div class="ev"><div class="meta">${esc([e.d, e.
 
 function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
-  if (p.living) return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2><p class="meta">${esc([relation(id), "Living"].filter(Boolean).join(" · "))}</p>
+  if (p.living) return `${panelHead(p.n)}${avatar(p, "big")}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div>
-    <p class="story">This site does not show details of living people.</p>
+    <p class="story">${p.fate ? "This site shows only the name." : "This site does not show details of living people."}</p>
     <h3>Family</h3>${familyHTML(id)}`;
   const scans = ARTIFACTS.filter(a => a.w.includes(id)), evs = EVENTS.filter(e => e.w.includes(id));
   const facts = [["Born", p.b], ["Died", p.d], ["Lived", p.pl], ["Work", p.occ]].filter(f => f[1]);
@@ -127,6 +132,13 @@ function familyHTML(id){
   if (p.m) out.push(personRow(p.m, "Mother" + (P[p.m].st === "doc" || P[p.m].living ? "" : " · " + STATUS[P[p.m].st].label.toLowerCase())));
   if (sp) out.push(personRow(sp, "Married, or the other parent"));
   if (childOf[id]) out.push(personRow(childOf[id], "Child in this tree"));
+  const {sibs, half, wife} = KIN, inHalf = half.includes(id), full = ["root", ...sibs];
+  if (id === "pf" && wife) out.push(personRow(wife, "Married"));
+  if (id === wife) out.push(personRow("pf", "Married"));
+  if (childOf[id] === "root") for (const b of sibs) out.push(personRow(b, "Child in this tree"));
+  if (id === "pf" || id === wife) for (const b of half) out.push(personRow(b, "Child in this tree"));
+  if (full.includes(id)) { for (const b of full) if (b !== id) out.push(personRow(b, P[b].s === "F" ? "Sister" : "Brother")); for (const b of half) out.push(personRow(b, "Half-sibling")); }
+  if (inHalf) { for (const b of half) if (b !== id) out.push(personRow(b, "Sibling")); for (const b of full) out.push(personRow(b, P[b].s === "F" ? "Half-sister" : "Half-brother")); }
   return out.join("") + (p.f || p.m || p.living ? "" : `<p class="meta">Parents not known yet.</p>`);
 }
 function openPerson(id, tab = "story"){ openPanel(personHTML(id, tab), "person-" + id); FT.markSelected(id); }
@@ -181,8 +193,9 @@ function guide(){
     <p class="story">Each name stands on a record, and the colour shows how strong that record is.</p>
     ${["doc","prob","poss","hyp"].map(s => `<div class="grade" style="background:none;padding:6px 0;margin:0"><i class="sw ${s}"></i><span><b>${STATUS[s].label}</b>${STATUS[s].desc}</span></div>`).join("")}
     <h3>Colours</h3><p>Each quarter of the chart is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. The narrow tan cell is a line that is not traced.</p>
+    <h3>Four ways to draw it</h3><p>Use the chart menu at the bottom right. <b>Fan chart</b> and <b>Pedigree</b> give the most detail. In the <b>Star atlas</b>, a brighter star has better evidence, and an open circle is only an idea. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. Select a person to read about them. “Start the chart here” puts that person at the centre.</p>
-    <h3>Living people</h3><p>Living people have a name and a place in the chart, but no dates or details.</p>
+    <h3>Living people</h3><p>Living people, and a person whose fate is not known, have a name and a place in the chart, but no dates or details.</p>
     <h3>Empty slots</h3><p>A thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. Research as of 23 December 2026.</p>`, "guide");
 }

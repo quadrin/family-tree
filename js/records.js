@@ -131,6 +131,21 @@ FT.EVENTS = [
 ];
 
 /* [[id|text]] links a person, ^id cites a scan, "fig:" shows one, "map:" draws places */
+/* The moves between towns, for the bands on the map. One band is one family line on one route.
+   w = the people of the tree who made the move, c = the family line, d = when. Living people are not listed. */
+FT.MOVES = [
+ {id:"seattle", from:"kharkiv", to:"seattle", y:1989, d:"1989", c:"khar", w:["mikhail","sofia","elena"], x:"The Mezisko family leaves for Seattle."},
+ {id:"trilling", from:"warsaw", to:"manhattan", y:1920, d:"1920 and 1921", c:"war", w:["david","mary","bessie"], x:"David lands on the Belvedere in November 1920. Mary and the children follow in 1921."},
+ {id:"rang", from:"przemysl", to:"manhattan", y:1904, d:"by 1904", c:"gal", w:["williamr","sadie"], x:"They marry in Manhattan on 5 May 1904. William came from Przemyśl. Sadie came from Galicia, but her town is not known.", g:"prob"},
+ {id:"moskowitz", from:"iasi", to:"manhattan", y:1913, d:"1913 and 1921", c:"iasiM", w:["abraham","hannah","simon"], x:"Abraham lands in February 1913. The war keeps the family apart, and Hannah and the children land on 3 January 1921."},
+ {id:"goldenberg", from:"iasi", to:"manhattan", y:1886, d:"1886", c:"gold", w:["williamg"], x:"William is seventeen, and the first person in this tree to cross. His nephew’s ship record points to Iași.", g:"prob"},
+ {id:"raguva", from:"raguva", to:"griva", y:1885, d:"by 1885", c:"khar", w:["shmerel"], x:"He came from the Vilkomir district and marries in Griva in 1885."},
+ {id:"dvinsk", from:"griva", to:"dvinsk", y:1890, d:"about 1890", c:"khar", w:["shmerel","elka"], x:"They cross the river to Dvinsk."},
+ {id:"kharkiv", from:"dvinsk", to:"kharkiv", y:1918, d:"by 1918", c:"khar", w:["shmerel","elka","yevsei"], x:"Shevel-Shmerel dies in Kharkiv in December 1918. The record shows when the family had reached the city.", g:"prob"},
+ {id:"warsaw", from:"miedzyrzec", to:"warsaw", y:1905, d:"by 1910", c:"mie", w:["mary"], x:"Mary is born in Międzyrzec in 1888. Her daughter Bessie is born in Warsaw in 1910.", g:"prob"},
+ {id:"la", from:"manhattan", to:"la", y:1950, d:"by 1950", c:"war", w:["david","mary"], x:"The April 1950 census finds them in Los Angeles."}
+];
+
 FT.CHAPTERS = [
  {t:"Josel and Ita", y:"Międzyrzec Podlaski, 1833", b:[
   "On 12 January 1833 a widow named [[beyla|Beyla Bibergał]] died in Międzyrzec, a market town east of Warsaw. Her sons [[hersz|Herszko]] and Leyzor went to the clerk to declare it. He asked who her parents had been, and they told him: [[joselI|Josel]] and [[ita|Ita]].^d1833",

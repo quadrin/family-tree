@@ -71,22 +71,46 @@ const seg = (items, on) => items.map(([v, t]) => `<button data-v="${v}" aria-pre
   setup.timeline = {seg:() => seg([["stories", "Stories"], ["all", "All events"]], mode), pick:v => { mode = v; draw(); $("#v-timeline").scrollTop = 0; }, show:draw, click(){}};
 }
 
-/* ---------- Places ---------- */
+/* ---------- Places: the emigrant flow map, after Charles Joseph Minard ---------- */
 const project = ([lon, lat]) => [2000 + lon * 4000 / 360, 2000 - Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 4000 / (2 * Math.PI)];
 {
-  const svg = $("#map"), g = svg.firstElementChild; let pins, period = 0, sel = null, ready = false;
+  const svg = $("#map"), g = svg.firstElementChild; let pins, bands, period = 0, sel = null, ready = false;
   const YEARS = [["All years", 0, 9999], ["Before 1850", 0, 1849], ["1850 to 1899", 1850, 1899], ["1900 to 1949", 1900, 1949], ["1950 and later", 1950, 9999]];
   const evs = id => EVENTS.filter(e => e.p === id && e.y >= YEARS[period][1] && e.y <= YEARS[period][2]);
   const pz = panZoom(svg, {min:.5, max:60, onChange:() => { cancelAnimationFrame(pz_raf); pz_raf = requestAnimationFrame(place); }}); let pz_raf = 0;
+  /* bands: the width is the number of people. They keep their width on screen, so they are drawn again at each zoom. */
+  const FLOW = {khar:"#6f9a68", war:"#8d5a78", mie:"#a87796", gal:"#3d5c7d", iasiM:"#d98f86", gold:"#5b93b5"};
+  const BEND = {seattle:-.17, trilling:-.2, rang:-.13, moskowitz:-.07, goldenberg:-.035, la:-.16, kharkiv:-.22, raguva:-.1, dvinsk:-.3, warsaw:0};
+  const people = n => n + (n === 1 ? " person" : " people");
+  function flow(){
+    const k = pz.k, UNIT = phone() ? 3.2 : 6; bands.innerHTML = ""; const list = MOVES.filter(m => m.y >= YEARS[period][1] && m.y <= YEARS[period][2]), labels = [];
+    /* bands that share a town stand side by side there */
+    const dock = (town, m) => { const all = list.filter(o => o.to === town || (o.from === town && o.to !== "la" && o.id !== "kharkiv")), tot = all.reduce((s, o) => s + o.w.length + .3, 0); let y = -tot / 2; for (const o of all) { if (o === m) return (y + o.w.length / 2) * UNIT / k; y += o.w.length + .3; } return 0; };
+    for (const m of list) {
+      const a = project(PLACES[m.from].at), b = project(PLACES[m.to].at), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L * k < 16) continue;
+      const sea = m.to === "manhattan"; if (sea) { b[1] += dock("manhattan", m); a[1] += dock(m.from, m); }
+      const bend = BEND[m.id] * L, c = Math.abs(dx) > 200 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + bend] : [(a[0] + b[0]) / 2 - dy / L * bend, (a[1] + b[1]) / 2 + dx / L * bend], w = m.w.length * UNIT;
+      const d = `M${a}Q${c} ${b}`, e = el("g", {class:"band", tabindex:0, role:"button", "data-move":m.id, "aria-label":`${PLACES[m.from].n} to ${sea ? "New York" : PLACES[m.to].n}, ${people(m.w.length)}, ${m.d}`}, bands);
+      el("path", {d, stroke:FLOW[m.c], "stroke-width":w / k}, e); el("path", {d, class:"grab", "stroke-width":Math.max(18, w + 6) / k}, e);
+      if (L * k > (phone() ? 420 : 230)) labels.push({m, x:.25 * a[0] + .5 * c[0] + .25 * b[0], y:.25 * a[1] + .5 * c[1] + .25 * b[1], r:Math.atan2(dy, dx), w, L:L * k});
+    }
+    labels.forEach((o, i) => {
+      let r = o.r * 180 / Math.PI; if (r > 90) r -= 180; if (r < -90) r += 180;
+      el("text", {class:"flow", transform:`translate(${o.x} ${o.y}) scale(${1 / k}) rotate(${r.toFixed(1)})`, y:-o.w / 2 - 5}, bands).textContent = `${LINES[o.m.c].name.split(" · ")[0]}: ${people(o.m.w.length)}, ${o.m.d}`;
+    });
+  }
   function place(){
-    if (!pins) return; const k = pz.k, groups = [];
+    if (!pins) return; flow(); const k = pz.k, groups = [];
     const list = Object.keys(PLACES).map(id => ({id, xy:project(PLACES[id].at), n:evs(id).length})).filter(p => p.n).sort((a, b) => b.n - a.n);
-    for (const p of list) { const near = groups.find(q => Math.hypot(q.xy[0] - p.xy[0], q.xy[1] - p.xy[1]) * k < 42); near ? (near.ids.push(p.id), near.n += p.n) : groups.push({ids:[p.id], xy:p.xy, n:p.n}); }
+    for (const p of list) { const near = groups.find(q => Math.hypot(q.xy[0] - p.xy[0], q.xy[1] - p.xy[1]) * k < 31); near ? (near.ids.push(p.id), near.n += p.n) : groups.push({ids:[p.id], xy:p.xy, n:p.n}); }
     pins.innerHTML = "";
+    /* a town name goes below its pin, or above it when the space below is taken */
+    const taken = groups.map(q => { const r = 9 + Math.sqrt(q.n) * 1.5; return [q.xy[0] * k - r, q.xy[1] * k - r, q.xy[0] * k + r, q.xy[1] * k + r]; });
     for (const q of groups) {
-      const r = 12 + Math.sqrt(q.n) * 2.1, name = q.ids.length > 1 && q.ids.every(i => PLACES[i].r === "New York") ? "New York" : PLACES[q.ids[0]].n + (q.ids.length > 1 ? ` + ${q.ids.length - 1}` : "");
+      const r = 9 + Math.sqrt(q.n) * 1.5, name = q.ids.length > 1 && q.ids.every(i => PLACES[i].r === "New York") ? "New York" : PLACES[q.ids[0]].n + (q.ids.length > 1 ? ` + ${q.ids.length - 1}` : "");
       const e = el("g", {class:"pin" + (q.ids.includes(sel) ? " sel" : ""), tabindex:0, role:"button", "aria-label":`${name}, ${q.n} events`, "data-ids":q.ids.join(" "), transform:`translate(${q.xy[0]} ${q.xy[1]}) scale(${1 / k})`}, pins);
-      el("circle", {r}, e); el("text", {}, e).textContent = q.n; el("text", {class:"l", y:r + 14}, e).textContent = name;
+      el("circle", {r}, e); el("text", {}, e).textContent = q.n; const w = name.length * 3.7, X = q.xy[0] * k, Y = q.xy[1] * k, at = [r + 14, -r - 11].find(y => !taken.some(o => o[0] < X + w && o[2] > X - w && o[1] < Y + y + 8 && o[3] > Y + y - 8)); if (at === undefined) continue;
+      taken.push([X - w, Y + at - 8, X + w, Y + at + 8]); el("text", {class:"l", y:at}, e).textContent = name;
     }
   }
   function frame(ids, glide, pad = 120, cap = 26){
@@ -94,7 +118,7 @@ const project = ([lon, lat]) => [2000 + lon * 4000 / 360, 2000 - Math.log(Math.t
     const right = panel.hidden || phone() ? 0 : panel.offsetWidth, W = innerWidth - right, H = phone() && !panel.hidden ? innerHeight * .3 : innerHeight, p = Math.min(pad, W / 6, H / 4);
     const k = Math.min(cap, (W - 2 * p) / Math.max(1, x1 - x0), (H - 2 * p) / Math.max(1, y1 - y0)); (glide ? pz.go : pz.set)(k, W / 2 - (x0 + x1) / 2 * k, H / 2 - (y0 + y1) / 2 * k); return k;
   }
-  const home = glide => { pz.home = 1; pz.home = frame(phone() ? ["jakobstadt", "kharkiv", "iasi", "przemysl"] : ["la", "seattle", "jakobstadt", "kharkiv"], glide); };
+  const home = glide => { pz.home = 1; pz.home = frame(phone() ? ["manhattan", "jakobstadt", "kharkiv", "iasi"] : ["la", "seattle", "jakobstadt", "kharkiv"], glide); };
   function list(id, f = ""){
     const by = {}; evs(id).forEach(e => e.w.forEach(w => (by[w] ??= []).push(e)));
     return Object.keys(by).filter(w => norm(P[w].n + " " + (P[w].v || "")).includes(norm(f))).map(w => personRow(w, by[w].map(e => `${e.y}: ${e.t}`).slice(0, 2).join(". "))).join("") || `<p class="meta">No match.</p>`;
@@ -106,12 +130,16 @@ const project = ([lon, lat]) => [2000 + lon * 4000 / 360, 2000 - Math.log(Math.t
     panel.querySelector(".filter").addEventListener("input", e => { panel.querySelector(".plist").innerHTML = list(id, e.target.value); });
     if (move) frame([id], true, 120, 9); else place();
   };
-  const open = e => { const n = e.target.closest(".pin"); if (!n || pz.moved) return; const ids = n.dataset.ids.split(" "); ids.length > 1 ? frame(ids, true, 160, 60) : FT.openPlace(ids[0]); };
+  FT.openMove = id => {
+    const m = MOVES.find(o => o.id === id), to = m.to === "manhattan" ? "New York" : PLACES[m.to].n;
+    openPanel(`${panelHead(PLACES[m.from].n + " to " + to)}<h2>${esc(PLACES[m.from].n)} to ${esc(to)}</h2><p class="meta">${esc(m.d)} · ${people(m.w.length)}${m.g ? `<span class="tag">${STATUS[m.g].label}</span>` : ""}</p><p class="story" style="margin-top:14px">${esc(m.x)}</p><h3>Who moved</h3>${m.w.map(w => personRow(w)).join("")}<h3>Places</h3>${[m.from, m.to].map(p => `<button class="row" data-place="${p}"><span class="av" style="background:#dfe8e6">◦</span><span><b>${esc(PLACES[p].n)}</b><small>${esc(PLACES[p].r)}</small></span></button>`).join("")}`, "move-" + id);
+  };
+  const open = e => { const f = e.target.closest(".band"); if (f && !pz.moved) return FT.openMove(f.dataset.move); const n = e.target.closest(".pin"); if (!n || pz.moved) return; const ids = n.dataset.ids.split(" "); ids.length > 1 ? frame(ids, true, 160, 60) : FT.openPlace(ids[0]); };
   svg.addEventListener("click", open);
   svg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pz.moved = false; open(e); } });
   setup.places = {
     ctl:() => `<button class="pill" id="years"><span>${YEARS[period][0]}</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>${zoomCtl.replace('class="pc" data-z="0" aria-label="Fit to screen">100%', 'class="pc" data-z="0" aria-label="Show the whole map">Fit')}`,
-    show(){ if (!ready) { el("path", {d:FT.MAP.land, class:"land ld"}, g); el("path", {d:FT.MAP.borders, class:"bord"}, g); pins = el("g", {}, g); ready = true; } home(); },
+    show(){ if (!ready) { el("path", {d:FT.MAP.land, class:"land ld"}, g); el("path", {d:FT.MAP.borders, class:"bord"}, g); bands = el("g", {}, g); pins = el("g", {}, g); ready = true; } home(); },
     click(b){ if (b.dataset.z) +b.dataset.z ? pz.at((+b.dataset.z) ** 2, undefined, undefined, true) : home(true); else openMenu(b, YEARS.map((y, i) => ({t:y[0], v:i, on:i === period})), i => { period = i.v; b.firstElementChild.textContent = i.t; place(); }); }
   };
 }

@@ -1,5 +1,7 @@
 /* The people. Living people have a name and a place in the tree, and nothing else:
-   no dates, places, notes or records. Grades: doc, fam, prob, poss, hyp (see STATUS).
+   no dates, places, notes or records. The same rule applies when it is not known
+   if a person is living (fate:"unknown"). sibs, half and wife hold close
+   family who are not ancestors. Grades: doc, fam, prob, poss, hyp (see STATUS).
    To add a portrait, put the picture in img/people/ and add photo:"img/people/name.jpg". */
 window.FT = window.FT || {};
 
@@ -24,10 +26,15 @@ FT.LINES = {
 };
 
 FT.P = {
-root:{n:"Alex Kesin", living:1, st:"fam", line:"self", f:"pf", m:"pm"},
-pf:{n:"Max Kesin", living:1, s:"M", st:"fam", line:"self", f:"pff", m:"elena"},
+root:{n:"Alex Kesin", living:1, st:"fam", line:"self", f:"pf", m:"pm", sibs:["simonK","josephK"], half:["elenaKJ","rainierKJ"]},
+simonK:{n:"Simon Kesin", living:1, sib:1, s:"M", st:"fam", line:"self", f:"pf", m:"pm"},
+josephK:{n:"Joseph Kesin", living:1, sib:1, s:"M", st:"fam", line:"self", f:"pf", m:"pm"},
+elenaKJ:{n:"Elena Kesin-Jiang", living:1, sib:1, rel:"Half-sibling", st:"fam", line:"self", f:"pf", m:"nora"},
+rainierKJ:{n:"Rainier Kesin-Jiang", living:1, sib:1, rel:"Half-sibling", st:"fam", line:"self", f:"pf", m:"nora"},
+nora:{n:"Nora Jiang", v:"Xiaotang (Nora) Jiang", living:1, rel:"Married to Max Kesin", st:"fam", line:"self"},
+pf:{n:"Max Kesin", wife:"nora", living:1, s:"M", st:"fam", line:"self", f:"pff", m:"elena"},
 pm:{n:"Wendy Goldenberg", living:1, s:"F", st:"fam", line:"self", f:"pmf", m:"pmm"},
-pff:{n:"Sergei Vorobyev", living:1, s:"M", st:"fam", line:"vor"},
+pff:{n:"Sergei Vorobyev", living:1, fate:"unknown", s:"M", st:"fam", line:"vor"},
 pmf:{n:"Bernard Goldenberg", living:1, s:"M", st:"doc", line:"gold", f:"louis", m:"frances"},
 pmm:{n:"Gloria Moskowitz", living:1, s:"F", st:"doc", line:"iasiM", f:"simon", m:"bessie"},
 
