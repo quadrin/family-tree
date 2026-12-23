@@ -135,13 +135,12 @@
     const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g);
     for (const n of all) for (const k of n.kids) lines[k.id] = el("path", {d:`M${n.x} ${n.y}L${k.x} ${k.y}`, stroke:col(k), class:"web " + P[k.id].st}, web);
     for (const k of kin) for (const t of k.ties) el("path", {d:`M${t.x} ${t.y}L${k.x} ${k.y}`, stroke:SKY.self, class:"web"}, web);
-    const size = n => P[n.id].photo ? 27 : n.id === tree.id ? 21 : MAG[P[n.id].st];
+    const size = n => n.id === tree.id ? 21 : MAG[P[n.id].st];
     const every = [...all, ...kin], taken = every.map(n => { const r = size(n); return [n.x - r, n.y - r, n.x + r, n.y + r]; });
     const free = b => !taken.some(o => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1]);
     every.forEach(n => {
       const p = P[n.id], c = cell(n, g), mid = n.id === tree.id, r = size(n), f = mid ? 21 : n.d < 3 ? 17 : 15;
       p.st === "hyp" ? el("circle", {cx:n.x, cy:n.y, r, class:"idea", stroke:col(n)}, c) : el("path", {d:star(n.x, n.y, r), fill:col(n)}, c);
-      if (p.photo) { face(p, n.x, n.y, 19, c); el("circle", {cx:n.x, cy:n.y, r:19, fill:"none", stroke:col(n), "stroke-width":2}, c); }
       el("circle", {cx:n.x, cy:n.y, r:Math.max(17, r), class:"halo"}, c);
       const spot = t => { const w = t.length * f * .47; for (const [x, y, a] of [[r + 4, f * .33, "start"], [-r - 4, f * .33, "end"], [0, r + f * .95, "middle"], [0, -r - f * .35, "middle"]]) {
         const X = n.x + x - (a === "end" ? w : a === "middle" ? w / 2 : 0), Y = n.y + y - f * .75, b = [X, Y, X + w, Y + f * .95]; if (free(b)) { taken.push(b); return {x:n.x + x, y:n.y + y, a, t}; } } };

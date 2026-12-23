@@ -14,7 +14,7 @@ Open `index.html`, or run `python3 -m http.server` in this folder and go to `htt
 | `js/records.js` | Places, record scans with highlight boxes (percent of the picture), events, the moves on the map (`FT.MOVES`) and summary chapters |
 | `img/` | Scans. Each needs a small copy in `img/t/`, named by the record's `id`, as a JPEG. Cover certificate and ID numbers in the picture first, and do not write them in the text |
 
-To add a portrait, put the picture in `img/people/` and add `photo:"img/people/name.jpg"` and a credit line, `pc:"…"`, to that person. The credit shows below the portrait. Remove the metadata from the picture first.
+To add a portrait, put the picture in `img/people/` and add `photo:"img/people/name.jpg"` and a credit line, `pc:"…"`, to that person. The credit shows below the portrait. The star atlas shows no portraits: a click on a star opens the panel with the portrait. Remove the metadata from the picture first.
 
 Relatives who are not ancestors have `by` (the ancestor they belong to) and `rel` (how they are related). `kin` puts them in a person's Family tab.
 
