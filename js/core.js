@@ -32,7 +32,18 @@ function relation(id){
 const QUARTER = {self:"#e3e2d6", tan:"#e5dac2", green:"#c8d8c3", blue:"#c4d6e3", pink:"#ebcfcb"};
 const tint = p => QUARTER[LINES[p.line].q];
 const avatar = (p, cls = "") => p.photo ? `<img class="av ${cls}" src="${p.photo}" alt="" style="object-fit:cover">` : `<span class="av ${cls}" style="background:${tint(p)}" aria-hidden="true">${esc(initials(p))}</span>`;
-const portrait = p => avatar(p, p.photo ? "big photo" : "big") + (p.photo ? `<p class="pcred">Photo: ${esc(p.pc)}</p>` : "");
+/* the colours and the star of the atlas: the evidence is the size of the star */
+const SKY = {self:"#f4ecd0", tan:"#f3d58c", green:"#a9d6a4", blue:"#9cc9ea", pink:"#e6b3dc"}, MAG = {doc:12, fam:12, prob:8.5, poss:6, hyp:4};
+const skyColour = id => SKY[LINES[P[id].line].q];
+function star(x, y, r){ let d = ""; for (let i = 0; i < 16; i++) { const q = i % 2 ? r * .36 : i % 4 ? r * .72 : r, a = i * Math.PI / 8; d += (i ? "L" : "M") + (x + Math.cos(a) * q).toFixed(1) + " " + (y + Math.sin(a) * q).toFixed(1); } return d + "Z"; }
+const starIcon = (colour, r = 11) => `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="${star(12, 12, r)}" fill="${colour}"/></svg>`;
+/* the top of a person's panel: the portrait in a gold ring, with parents, child and partner as stars */
+function plate(id){
+  const p = P[id], sp = P[spouse(id)], apart = p.wife || p.husband || sp?.wife || sp?.husband, near = [[p.f, 17, 20, "Father"], [p.m, 83, 20, "Mother"], [childOf[id], 17, 74, "Child"], [spouse(id), 83, 74, apart ? "Other parent" : "Partner"]].filter(([i]) => i && P[i]);
+  return `<div class="plate${near.length ? "" : " alone"}">${near.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${near.map(([i, x, y]) => `<path d="M50 50L${x} ${y}" stroke="${skyColour(i)}"${STATUS[P[i].st].lv > 1 || STATUS[p.st].lv > 1 ? ' stroke-dasharray="3 5"' : ""}/>`).join("")}</svg>` : ""}
+    ${avatar(p, p.photo ? "big photo" : "big")}
+    ${near.map(([i, x, y, how]) => `<button data-person="${i}" style="left:${x}%;top:${y}%"><b>${esc(P[i].n.split(" ")[0])}</b>${starIcon(skyColour(i), MAG[P[i].st])}<small>${how}</small></button>`).join("")}</div>${p.photo ? `<p class="pcred">Photo: ${esc(p.pc)}</p>` : ""}`;
+}
 const personRow = (id, sub) => `<button class="row" data-person="${id}">${avatar(P[id])}<span><b>${esc(P[id].n)}</b><small>${esc(sub ?? [relation(id), P[id].yr].filter(Boolean).join(" · "))}</small></span></button>`;
 
 /* ---------- menus ---------- */
@@ -104,13 +115,13 @@ const eventHTML = (e, self) => `<div class="ev"><div class="meta">${esc([e.d, e.
 
 function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
-  if (p.living) return `${panelHead(p.n)}${portrait(p)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
-    <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div>
+  if (p.living) return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
+    <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div></div>
     <h3>Family</h3>${familyHTML(id)}`;
   const scans = ARTIFACTS.filter(a => a.w.includes(id)), evs = EVENTS.filter(e => e.w.includes(id));
   const facts = [["Born", p.b], ["Died", p.d], ["Lived", p.pl], ["Work", p.occ]].filter(f => f[1]);
   const body = {
-    story: () => `<div class="grade"><i class="sw ${p.st}"></i><span><b>${st.label}</b>${st.desc}</span></div>
+    story: () => `<div class="grade">${starIcon("#f4ecd0", MAG[p.st])}<span><b>${st.label}</b>${st.desc}</span></div>
       <p class="story">${esc(p.note)}</p>
       ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
       ${p.more ? `<h3>${p.more.length > 1 ? "Photos" : "Photo"}</h3><div class="photos">${p.more.map(([src, t]) => `<figure><img src="${src}" alt="${esc(p.n)}. ${esc(t)}"><figcaption>${esc(t)}</figcaption></figure>`).join("")}</div><p class="pcred">${p.more.length > 1 ? "Photos" : "Photo"}: ${esc(p.pc)}</p>` : ""}
@@ -121,10 +132,10 @@ function personHTML(id, tab){
       + (scans.length ? `<h3>Scans</h3>${scans.map(a => `<button class="doc-l" data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}, ${a.y}</button>`).join("<br>")}` : ""),
     next: () => `<h3 style="margin-top:0">What would take this line further</h3><p class="story">${esc(line.next)}</p>`
   };
-  return `${panelHead(p.n)}${portrait(p)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}
+  return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}
     <p class="meta">${esc([relation(id), p.yr].filter(Boolean).join(" · "))}</p>
-    ${p.heb ? `<p class="heb" lang="he" dir="auto" style="text-align:left">${esc(p.heb)}</p>` : ""}${p.ht ? `<p class="meta">${esc(p.ht)}</p>` : ""}
-    <div class="acts"><button class="btn" data-show="${p.by || id}">${p.by ? `Show ${esc(P[p.by].n.split(" ")[0])} in tree` : "Show in tree"}</button>${p.f || p.m ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div>
+    ${p.heb ? `<p class="heb" lang="he" dir="auto">${esc(p.heb)}</p>` : ""}${p.ht ? `<p class="meta">${esc(p.ht)}</p>` : ""}
+    <div class="acts"><button class="btn" data-show="${p.by || id}">${p.by ? `Show ${esc(P[p.by].n.split(" ")[0])} in tree` : "Show in tree"}</button>${p.f || p.m ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div></div>
     <div class="ptabs" role="tablist">${[["story","Story"],["family","Family"],["sources","Sources"],["next","Next step"]].slice(0, p.by ? 3 : 4).map(([k, l]) => `<button role="tab" data-ptab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
     <div role="tabpanel">${body[tab]()}</div>`;
 }
@@ -200,7 +211,7 @@ function guide(){
     ${["doc","prob","poss","hyp"].map(s => `<div class="grade" style="background:none;padding:6px 0;margin:0"><i class="sw ${s}"></i><span><b>${STATUS[s].label}</b>${STATUS[s].desc}</span></div>`).join("")}
     <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
     <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
-    <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Select a person to read about them and to light the lines to their own family. “Start the chart here” draws only that person and their ancestors.</p>
+    <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Point at a star to light the line from that person to ${esc(P.root.n.split(" ")[0])}. On a phone, select the person and then “Show in tree”. Select a person to read about them. “Start the chart here” draws only that person and their ancestors.</p>
     ${FT.skyNotes?.() ? `<h3>The zodiac figures</h3><p>${FT.skyNotes()}</p>` : ""}
     <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");

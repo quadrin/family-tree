@@ -6,8 +6,8 @@ const seg = (items, on) => items.map(([v, t]) => `<button data-v="${v}" aria-pre
   let mode = "wall";
   const draw = () => {
     $("#gallery").innerHTML = mode === "wall"
-      ? `<div class="wall">${ARTIFACTS.map((a, i) => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="" style="${tilt(i)}"><b>${esc(a.t)}</b><small>${esc(a.k)} · ${a.y}</small></button>`).join("")}</div>`
-      : `<div class="index">${ARTIFACTS.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt=""><span>${a.y}</span><b>${esc(a.t)}</b><span>${a.p ? esc(PLACES[a.p].n) + " · " : ""}${esc(a.k)}</span></button>`).join("")}</div>`;
+      ? `<div class="wall">${ARTIFACTS.map((a, i) => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="" style="${tilt(i)}"><b>${starIcon(skyColour(a.w[0]))}${esc(a.t)}</b><small>${esc(a.k)} · ${a.y}</small></button>`).join("")}</div>`
+      : `<div class="index">${ARTIFACTS.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt=""><span>${a.y}</span><b>${starIcon(skyColour(a.w[0]))}${esc(a.t)}</b><span>${a.p ? esc(PLACES[a.p].n) + " · " : ""}${esc(a.k)}</span></button>`).join("")}</div>`;
     $("#topSeg").innerHTML = setup.artifacts.seg();
   };
   setup.artifacts = {seg:() => seg([["wall", "Gallery"], ["list", "Index"]], mode), pick:v => { mode = v; draw(); }, show:draw, click(){}};
@@ -57,16 +57,28 @@ const seg = (items, on) => items.map(([v, t]) => `<button data-v="${v}" aria-pre
 
 /* ---------- Timeline ---------- */
 {
-  let mode = "stories";
+  let mode = "stories", list = [];
+  /* the star trail: one star for each event, in the colour of the family, joined down the page. A smaller star has weaker evidence. */
+  const box = $("#timeline"), SWAY = [2, 26, -6, 20, 8, 30];
+  function trail(){
+    const old = box.querySelector(".trail"), top = box.getBoundingClientRect(); if (!top.width || !list.length) return;
+    const all = mode === "all", s = all ? .75 : 1, pts = [...box.querySelectorAll(".st>.c")].map((c, i) => { const r = c.getBoundingClientRect(); return {x:r.left - top.left + SWAY[i % 6] * (phone() ? .35 : all ? .6 : 1), y:r.top - top.top + (all ? 14 : 28), e:list[i]}; });
+    const e = el("svg", {class:"trail", "aria-hidden":true}), defs = el("defs", {}, e);
+    for (const q in SKY) { const h = el("radialGradient", {id:"glow-" + q}, defs); el("stop", {offset:0, "stop-color":SKY[q], "stop-opacity":.55}, h); el("stop", {offset:1, "stop-color":SKY[q], "stop-opacity":0}, h); }
+    pts.forEach((p, i) => i && el("path", {d:`M${pts[i - 1].x} ${pts[i - 1].y}L${p.x} ${p.y}`, stroke:skyColour(p.e.w[0]), class:"thread"}, e));
+    for (const p of pts) { el("circle", {cx:p.x, cy:p.y, r:30 * s, fill:`url(#glow-${LINES[P[p.e.w[0]].line].q})`}, e); el("path", {d:star(p.x, p.y, (MAG[p.e.g] || 12) * s), fill:skyColour(p.e.w[0])}, e); }
+    old ? old.replaceWith(e) : box.prepend(e);
+  }
+  new ResizeObserver(trail).observe(box);
   const draw = () => {
-    let last = null;
-    $("#timeline").innerHTML = EVENTS.filter(e => mode === "all" || e.s).map((e, i) => {
+    let last = null; list = EVENTS.filter(e => mode === "all" || e.s);
+    box.innerHTML = list.map((e, i) => {
       const a = e.a && art(e.a), y = e.y === last ? "" : e.y; last = e.y;
       return `<div class="st ${mode}"><div class="y">${y}</div><div class="c">${a ? `<button class="im" data-scan="${a.id}" aria-label="Open the record: ${esc(a.t)}"><img src="${thumb(a)}" alt="" style="${tilt(i)}"></button>` : ""}
         <div class="meta">${esc([e.d, e.p && PLACES[e.p].n].filter(Boolean).join(" · "))}${e.g ? `<span class="tag">${STATUS[e.g].label}</span>` : ""}</div><h2>${esc(e.t)}</h2>${e.x ? `<p>${esc(e.x)}</p>` : ""}
         <div class="who">${e.w.slice(0, mode === "all" ? 3 : 4).map(id => `<button data-person="${id}">${avatar(P[id])}${esc(P[id].n)}</button>`).join("")}</div></div></div>`;
     }).join("");
-    $("#topSeg").innerHTML = setup.timeline.seg();
+    $("#topSeg").innerHTML = setup.timeline.seg(); trail();
   };
   setup.timeline = {seg:() => seg([["stories", "Stories"], ["all", "All events"]], mode), pick:v => { mode = v; draw(); $("#v-timeline").scrollTop = 0; }, show:draw, click(){}};
 }

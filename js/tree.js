@@ -109,8 +109,6 @@
   const chance = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 
   /* star atlas: the generation is the distance from the centre, the evidence is the size of the star */
-  const SKY = {self:"#f4ecd0", tan:"#f3d58c", green:"#a9d6a4", blue:"#9cc9ea", pink:"#e6b3dc"}, MAG = {doc:12, fam:12, prob:8.5, poss:6, hyp:4};
-  function star(x, y, r){ let d = ""; for (let i = 0; i < 16; i++) { const q = i % 2 ? r * .36 : i % 4 ? r * .72 : r, a = i * Math.PI / 8; d += (i ? "L" : "M") + (x + Math.cos(a) * q).toFixed(1) + " " + (y + Math.sin(a) * q).toFixed(1); } return d + "Z"; }
   /* The twelve signs, in Hebrew, as on synagogue floors and ceilings. They mark the year. They say nothing about a person. */
   const SIGNS = [["aries","טלה", "Aries, the ram"],["taurus","שור", "Taurus, the bull"],["gemini","תאומים", "Gemini, the twins"],["cancer","סרטן", "Cancer, the crab"],["leo","אריה", "Leo, the lion"],["virgo","בתולה", "Virgo, the maiden"],["libra","מאזנים", "Libra, the scales"],["scorpius","עקרב", "Scorpio, the scorpion"],["sagittarius","קשת", "Sagittarius, the archer"],["capricornus","גדי", "Capricorn, the sea goat"],["aquarius","דלי", "Aquarius, the water carrier"],["pisces","דגים", "Pisces, the fish"]];
   /* Nobody is in the centre. Every line of the family has its own part of the ring, and the lines meet where families married.
@@ -146,22 +144,32 @@
   /* The twelve signs are only a picture behind the stars: a click on one does nothing. */
   const placed = (f, x, y, z, name, turn) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
+  /* the engraved rim: a scale of degrees, and the Hebrew name of each sign beside its figure */
+  function rim(r0, r1, u){
+    const e = el("g", {class:"brass", "aria-hidden":true}, g), at = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, disc = r => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`, mid = (r0 + 17 * u + r1 - 7 * u) / 2; let fine = "", walls = "";
+    el("path", {d:disc(r1) + disc(r0), class:"band0", "fill-rule":"evenodd"}, e);
+    for (const [r, w] of [[r1, 2.4], [r1 - 7 * u, 1], [r0 + 17 * u, 1]]) el("circle", {r, "stroke-width":w * u}, e);
+    for (let i = 0; i < 360; i++) { const a = i * RAD; if (i % 30) fine += `M${at(r0 + 17 * u, a)}L${at(r0 + (i % 10 ? i % 5 ? 11 : 7 : 3) * u, a)}`; else walls += `M${at(r0, a)}L${at(r1, a)}`; }
+    el("path", {d:fine, "stroke-width":u, opacity:.85}, e); el("path", {d:walls, "stroke-width":2 * u}, e);
+    SIGNS.forEach(([, name], i) => { const deg = i * 30 - 105, a = deg * RAD, b = (deg - 15) * RAD, turn = deg + 90 + (Math.sin(a) > 0 ? 180 : 0);   /* the names in the lower half are turned, so that no name is upside down */
+      el("text", {transform:`translate(${at(mid, a)}) rotate(${turn})`, "font-size":31 * u, direction:"rtl", lang:"he"}, e).textContent = name; el("path", {d:star(Math.cos(b) * mid, Math.sin(b) * mid, 9 * u), class:"stud"}, e); });
+  }
   function sky(tree){
     const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
     const every = [...all, ...kin], links = [], tie = (u, v) => u && v && links.push([u, v]);
     for (const n of all) for (const k of n.kids) tie(n, k);
     for (const id of [...fam.sibs, ...fam.half]) { tie(find(id), find(P[id].f)); tie(find(id), find(P[id].m)); } if (fam.wife) tie(find(fam.wife), find("pf")); if (fam.husband) tie(find(fam.husband), find("pm"));
-    const R = Math.max(300, 640 * Math.sqrt(every.length / 86)), hole = R * .2, out = R + 14, at = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+    const R = Math.max(300, 640 * Math.sqrt(every.length / 86)), hole = R * .2, u = R / 640, out = R + 14 + 58 * u, at = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
     const where = settle(every, links, R, hole); for (const n of every) [n.x, n.y] = where[n.id];
     const ring = (r, c) => el("circle", {r, class:c}, g);
-    ring(R + 14, "dome"); ring(R + 5, "rimline");
+    ring(R + 14, "dome"); ring(R + 5, "rimline"); rim(R + 14, out, u);
     /* the twelve signs, behind the stars */
     SIGNS.forEach(([f, , name]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, name, SPOT[f][3]); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */
     const c = R * .97, v = R * .87, z = R * .3, mid = `translate(${c} ${v})`; ring(z * .54, "field").setAttribute("transform", mid); placed("mona", c, v, z, "Mona Lisa of the Galilee"); ring(z * .5, "rimline").setAttribute("transform", mid);
-    const col = n => SKY[LINES[P[n.id].line].q], web = el("g", {}, g), segs = []; bonds = {};
+    const col = n => skyColour(n.id), web = el("g", {}, g), segs = []; bonds = {};
     for (const [u, v] of links) { segs.push([u.x, u.y, v.x, v.y]); const weak = STATUS[P[u.id].st].lv > STATUS[P[v.id].st].lv ? u : v, far = P[u.id].line === "self" ? v : u, e = el("path", {d:`M${u.x} ${u.y}L${v.x} ${v.y}`, stroke:col(P[u.id].line === P[v.id].line ? u : far), class:"web " + P[weak.id].st}, web); (bonds[u.id] ??= []).push([e, v.id]); (bonds[v.id] ??= []).push([e, u.id]); }
     const size = n => MAG[P[n.id].st], stars = every.map(n => { const r = size(n) + 2; return [n.x - r, n.y - r, n.x + r, n.y + r]; }), words = [], first = n => P[n.id].n.split(" ")[0], F = 21;
     /* the best place for a name: clear of names first, then of stars, then of lines */
@@ -233,8 +241,16 @@
     }
     box = {x:-half - 66, y:T - 66, w:W + 132, h:H + 132};
   }
+  /* the star atlas moves aside for an open panel, unless a person has moved the sky */
+  let rest = true;
+  const beside = () => S.kind === "sky" && !phone() && !panel.hidden ? panel.offsetWidth + 12 : 0;
+  function aside(){
+    if (view !== "tree" || S.kind !== "sky" || phone()) return; if (rest) return fit(true);
+    const n = beside() && S.sel && cells[S.sel]?.querySelector(".halo"); if (!n) return; const over = n.getAttribute("cx") * pz.k + pz.x - (innerWidth - beside() - 90); if (over > 0) pz.go(pz.k, pz.x - over, pz.y);
+  }
   function fit(glide){
-    const W = innerWidth, H = innerHeight, m = phone() ? {t:66, b:16, s:10} : S.kind === "sky" ? {t:18, b:18, s:18} : {t:62, b:76, s:34};
+    rest = true;
+    const W = innerWidth - beside(), H = innerHeight, m = phone() ? {t:66, b:16, s:10} : S.kind === "sky" ? {t:18, b:18, s:18} : {t:62, b:76, s:34};
     let k = Math.min((W - 2 * m.s) / box.w, (H - m.t - m.b) / box.h, 1.5);
     let x = W / 2 - (box.x + box.w / 2) * k, y = m.t + (H - m.t - m.b - box.h * k) / 2 - box.y * k;
     if (S.kind === "ped") { k = Math.max(k, phone() ? .62 : .72); const [r] = [cells[S.root].querySelector("rect")]; x = m.s; y = H / 2 - (+r.getAttribute("y") + 28) * k; if (box.h * k < H - m.t - m.b) y = m.t + (H - m.t - m.b - box.h * k) / 2; }
@@ -244,13 +260,27 @@
   }
   FT.skyNotes = () => S.kind === "sky" ? "The twelve signs mark the year. They are not anyone’s birth sign. " + SIGN_SOURCE : "";
   function render(keep){
-    g.innerHTML = ""; cells = {}; lines = {}; svg.dataset.kind = document.body.dataset.chart = S.kind;
+    g.innerHTML = ""; cells = {}; lines = {}; bonds = {}; over = null; svg.dataset.kind = document.body.dataset.chart = S.kind;
     const defs = el("defs", {}, g);
     for (const q in QUARTER) { const h = el("pattern", {id:"h-" + q, patternUnits:"userSpaceOnUse", width:6, height:6, patternTransform:"rotate(45)"}, defs); el("rect", {width:6, height:6, fill:"#fcfcf7"}, h); el("rect", {width:2.2, height:6, fill:QUARTER[q]}, h); }
     const t = grow(S.root, 0); ({fan, ped:pedigree, sky, cut})[S.kind](t);
     FT.markSelected(S.sel); keep || fit();
   }
-  FT.markSelected = id => { S.sel = id; for (const i in cells) cells[i].classList.toggle("sel", i === id); };
+  /* the line from a star to the start of the chart. Over a star, or after "Show in tree", the rest of the sky goes dim. */
+  let over = null, held = null;
+  function way(id){
+    if (id === S.root) return [id]; const from = {[S.root]:null}, go = [S.root];
+    while (go.length && !(id in from)) { const i = go.shift(); for (const [, k] of bonds[i] || []) if (!(k in from)) { from[k] = i; go.push(k); } }
+    if (!(id in from)) return []; const out = []; for (let i = id; i; i = from[i]) out.push(i);
+    return S.root === "root" && KIN.sibs.includes(id) ? [...new Set([...out, P[id].f, P[id].m])] : out;   /* a brother or a sister shares both parents */
+  }
+  function trace(){
+    const id = over ?? held ?? S.sel, on = new Set(S.kind === "sky" && cells[id] ? way(id) : []); svg.classList.toggle("trace", !!(over ?? held) && on.size > 1);
+    for (const i in cells) cells[i].classList.toggle("on", on.size > 1 && on.has(i));
+    for (const i in bonds) for (const [e, k] of bonds[i]) e.classList.toggle("on", on.has(i) && on.has(k));
+  }
+  const look = id => { if (over !== id) { over = id; trace(); } };
+  FT.markSelected = id => { S.sel = id; held = null; for (const i in cells) cells[i].classList.toggle("sel", i === id); trace(); aside(); };
   FT.centreOn = id => { S.root = id; render(); };
   FT.showInTree = id => {
     const need = Math.max(...lineage(id).map(x => STATUS[P[x].st].lv));
@@ -258,27 +288,36 @@
     if (GEN[id] > gens()) S.gens = S.cutGens = 9;
     if (!lineage(id).includes(S.root) || P[id].sib) S.root = "root";
     render(true); fit(); FT.markSelected(id);
+    if (S.kind === "sky") {   /* show the whole line */
+      held = id; trace(); const xy = way(id).map(i => cells[i].querySelector(".halo")).map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]), [x0, x1, y0, y1] = [0, 1].flatMap(j => [Math.min(...xy.map(p => p[j])), Math.max(...xy.map(p => p[j]))]);
+      const pad = phone() ? 56 : 110, k = Math.min(pz.home * (phone() ? 2.6 : 1.5), (innerWidth - 2 * pad) / Math.max(1, x1 - x0), (innerHeight - 2 * pad) / Math.max(1, y1 - y0)); pz.go(k, innerWidth / 2 - (x0 + x1) / 2 * k, innerHeight / 2 - (y0 + y1) / 2 * k); rest = false; return;
+    }
     const b = cells[id].firstElementChild.getBBox(), k = Math.max(pz.home * (phone() ? 2.6 : 1.5), pz.k);
     pz.go(k, innerWidth / 2 - (b.x + b.width / 2) * k, innerHeight / 2 - (b.y + b.height / 2) * k);
   };
   const of = e => e.target.closest(".cell")?.dataset.id;
-  svg.addEventListener("click", e => { const id = of(e); if (id && !pz.moved) { FT.kinLight(id); openPerson(id); } });
+  svg.addEventListener("click", e => { const id = of(e); if (id && !pz.moved) { FT.kinLight(id); openPerson(id); } else if (!pz.moved && S.sel) FT.markSelected(null); });
   svg.addEventListener("keydown", e => { const id = of(e); if (id && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); FT.kinLight(id); openPerson(id); } });
   /* a person's own family: light the links to parents, children and partner */
   FT.kinLight = id => { if (S.kind !== "sky") return; const own = bonds[id] || [];
     for (const [e, i] of own) { e.classList.add("lit"); cells[i]?.classList.add("near"); setTimeout(() => { e.classList.remove("lit"); cells[i]?.classList.remove("near"); }, 3200); } };
   svg.addEventListener("pointermove", e => {
-    const id = of(e); if (!id || e.pointerType === "touch" || svg.classList.contains("drag")) return hideTip();
-    if (S.kind === "sky") { for (const i in bonds) for (const [e] of bonds[i]) e.classList.remove("up"); for (const [e] of bonds[id] || []) e.classList.add("up"); return showTip(e, `${esc(P[id].n)}<small>${esc(P[id].fate ? "" : P[id].living ? "Living" : [P[id].yr, P[id].st === "doc" ? "" : STATUS[P[id].st].label].filter(Boolean).join(" · "))}</small>`); }
+    const id = of(e); if (svg.classList.contains("drag")) rest = false; if (!id || e.pointerType === "touch" || svg.classList.contains("drag")) { look(null); return hideTip(); }
+    if (S.kind === "sky") {
+      look(id); const p = P[id], far = GEN[id] > 2 ? `, ${GEN[id]} generations back` : "";
+      return showTip(e, `<b>${esc(p.n)}</b><small>${esc(relation(id) + far)}</small>${p.living ? "" : `<small>${esc([p.yr, p.st === "doc" ? "" : STATUS[p.st].label].filter(Boolean).join(" · "))}</small>`}`);
+    }
     const p = P[id], up = new Set(lineage(id)); for (const i in cells) cells[i].classList.toggle("up", i !== id && i !== S.root && up.has(i)); for (const i in lines) lines[i].classList.toggle("up", up.has(i));
     showTip(e, `${esc(p.n)}<small>${esc(p.fate ? "" : p.living ? "Living" : [p.yr, p.st === "doc" ? "" : STATUS[p.st].label].filter(Boolean).join(" · "))}</small>`);
   });
-  svg.addEventListener("pointerleave", () => { hideTip(); for (const m of [cells, lines]) for (const i in m) m[i].classList.remove("up"); for (const i in bonds) for (const [e] of bonds[i]) e.classList.remove("up"); });
-
+  svg.addEventListener("focusin", e => { if (S.kind === "sky" && e.target.matches(":focus-visible")) look(of(e) || null); });
+  svg.addEventListener("focusout", () => look(null));
+  svg.addEventListener("wheel", () => { rest = false; look(null); hideTip(); }, {passive:true});
+  svg.addEventListener("pointerleave", () => { hideTip(); look(null); for (const m of [cells, lines]) for (const i in m) m[i].classList.remove("up"); });
 
   svg.classList.add("open"); setTimeout(() => svg.classList.remove("open"), 3200);
   const mark = (r, c) => `<path d="${star(14, 10, r)}" fill="${c}"/>`;
-  FT.chart = {S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => f ? pz.at(f, undefined, undefined, true) : fit(true),
+  FT.chart = {S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => { if (!f) return fit(true); rest = false; pz.at(f, undefined, undefined, true); },
     KEY:[[mark(9, SKY.self), "Documented"], [mark(6.5, SKY.self), "Probable"], [mark(4.5, SKY.self), "Possible"], ['<circle cx="14" cy="10" r="3.500" fill="none" stroke="#f4ecd0"/>', "Hypothesis"], [mark(8, SKY.tan), "Vorobyev"], [mark(8, SKY.green), "Mezisko, Kirkilevich"], [mark(8, SKY.blue), "Goldenberg, Rang"], [mark(8, SKY.pink), "Moskowitz, Trilling, Rozenbaum"]]};
   setup.tree = {
     show:() => render()
