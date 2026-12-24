@@ -305,5 +305,4 @@ body[data-view=tree]:is([data-chart=sky],[data-chart=cut]) #bar button{color:#f4
 .fig{opacity:.3}
 #figure .by{font-size:13px;line-height:1.45;color:#b9c2d8}#figure a{color:inherit}
 
-.fig.sign{opacity:.62}.fig.sign:hover,.fig.sign:focus-visible{opacity:.9}
-#figure.sign img{background:radial-gradient(circle closest-side,#14264a 99.6%,transparent);padding:14%;box-sizing:border-box}#figure h2 span{font-family:"Frank Ruhl Libre",serif;font-weight:400;margin-left:.3em}
+.fig.sign{opacity:.62;cursor:inherit}
