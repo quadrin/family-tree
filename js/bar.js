@@ -1,4 +1,4 @@
-/* The two controls: menu and search. Everything else is in the menu. */
+/* The controls: menu, search and, on the star atlas, the walk around the side. Everything else is in the menu. */
 {
   const bar = $("#bar"), sheet = $("#sheet"), mb = $("#menuBtn"), NAMES = {tree:"Tree", artifacts:"Artifacts", timeline:"Timeline", places:"Places", summary:"Summary"};
   const pick = (k, list, on) => `<div class="opts" role="group" aria-label="${k}"><h2>${k}</h2><div>${list.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${v == on}">${esc(t)}</button>`).join("")}</div></div>`;

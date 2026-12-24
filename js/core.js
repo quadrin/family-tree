@@ -77,7 +77,7 @@ function panZoom(svg, {min = .2, max = 6, onChange} = {}){
     const k = Math.max(v.home * min, Math.min(v.home * max, v.k * f)), r = k / v.k;
     (glide ? v.go : v.set)(k, cx - (cx - v.x) * r, cy - (cy - v.y) * r);
   };
-  svg.addEventListener("wheel", e => { e.preventDefault(); e.ctrlKey || e.metaKey ? v.at(Math.exp(-e.deltaY * .01), e.clientX, e.clientY) : v.set(v.k, v.x - e.deltaX, v.y - e.deltaY); }, {passive:false});
+  svg.addEventListener("wheel", e => { e.preventDefault(); e.ctrlKey || e.metaKey ? v.at(Math.exp(-e.deltaY * .01), e.clientX, e.clientY) : v.turn ? v.turn(-e.deltaX, -e.deltaY) : v.set(v.k, v.x - e.deltaX, v.y - e.deltaY); }, {passive:false});
   svg.addEventListener("pointerdown", e => { pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size === 1) v.moved = false; });
   addEventListener("pointermove", e => {
     const p = pts.get(e.pointerId); if (!p) return;
@@ -88,10 +88,11 @@ function panZoom(svg, {min = .2, max = 6, onChange} = {}){
       const o = [...pts].find(([i]) => i !== e.pointerId)[1];
       v.at(Math.hypot(e.clientX - o[0], e.clientY - o[1]) / Math.max(1, Math.hypot(p[0] - o[0], p[1] - o[1])), (e.clientX + o[0]) / 2, (e.clientY + o[1]) / 2);
       v.set(v.k, v.x + dx / 2, v.y + dy / 2);
-    } else v.set(v.k, v.x + dx, v.y + dy);
+    } else if (v.turn) v.turn(dx, dy);
+    else v.set(v.k, v.x + dx, v.y + dy);
     pts.set(e.pointerId, [e.clientX, e.clientY]);
   });
-  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => { pts.delete(e.pointerId); if (!pts.size) svg.classList.remove("drag"); });
+  for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => { pts.delete(e.pointerId); if (!pts.size && svg.classList.contains("drag")) { svg.classList.remove("drag"); v.drop?.(); } });
   return v;
 }
 const zoomCtl = `<div class="zoom"><button data-z="0.77" aria-label="Zoom out">−</button><button class="pc" data-z="0" aria-label="Fit to screen">100%</button><button data-z="1.3" aria-label="Zoom in">+</button></div>`;
@@ -212,6 +213,7 @@ function guide(){
     <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
     <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Point at a star to light the line from that person to ${esc(P.root.n.split(" ")[0])}. On a phone, select the person and then “Show in tree”. Select a person to read about them. “Start the chart here” draws only that person and their ancestors.</p>
+    <h3>Walk around the side</h3><p>On the star atlas, the third button at the top left turns the sky. The atlas is flat only from the front: from the side, each generation is further back. Drag, or use the arrow keys, to turn it. “Back to the front” or Escape returns you to the flat atlas.</p>
     ${FT.skyNotes?.() ? `<h3>The zodiac figures</h3><p>${FT.skyNotes()}</p>` : ""}
     <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");

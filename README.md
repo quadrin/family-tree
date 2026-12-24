@@ -13,6 +13,7 @@ Open `index.html`, or run `python3 -m http.server` in this folder and go to `htt
 | `js/people.js` | Each person, with parents (`f`, `m`), evidence grade (`st`), dates, notes and records |
 | `js/records.js` | Places, record scans with highlight boxes (percent of the picture), events, the moves on the map (`FT.MOVES`) and summary chapters |
 | `js/bar.js`, `js/night.js` | The menu and search buttons; the night sky |
+| `js/tree.js` | The four charts, and the side view of the star atlas (`at3`, `pose`, `walk`) |
 | `js/signs.js` | The list of pictures in `img/sky/` (the zodiac woodcuts and the Mona Lisa of the Galilee) and their credits. Keep the credits: the licenses need them |
 | `img/` | Scans. Each needs a small copy in `img/t/`, named by the record's `id`, as a JPEG. Cover certificate and ID numbers in the picture first, and do not write them in the text |
 
