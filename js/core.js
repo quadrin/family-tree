@@ -214,7 +214,7 @@ function guide(){
     <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Point at a star to light the line from that person to ${esc(P.root.n.split(" ")[0])}. On a phone, select the person and then “Show in tree”. Select a person to read about them. “Start the chart here” draws only that person and their ancestors.</p>
     <h3>Walk around the side</h3><p>On the star atlas, the third button at the top left turns the sky. The atlas is flat only from the front: from the side, each generation is further back. Drag, or use the arrow keys, to turn it. “Back to the front” or Escape returns you to the flat atlas.</p>
-    ${FT.skyNotes?.() ? `<h3>The zodiac figures</h3><p>${FT.skyNotes()}</p>` : ""}
+    ${FT.skyNotes?.() ? `<h3>The twelve tribes</h3><p>${FT.skyNotes()}</p>` : ""}
     <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
     <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");
 }

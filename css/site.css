@@ -305,7 +305,7 @@ body[data-view=tree]:is([data-chart=sky],[data-chart=cut]) #bar button{color:#f4
 .fig{opacity:.3}
 #figure .by{font-size:13px;line-height:1.45;color:#b9c2d8}#figure a{color:inherit}
 
-.fig.sign{opacity:.5;cursor:inherit}
+.fig.sign{opacity:.6;cursor:inherit}
 
 /* ---- the same night on other pages: the person panel, Artifacts and Timeline ---- */
 #panel,#v-artifacts,#v-timeline,body:is([data-view=artifacts],[data-view=timeline]) #topSeg{--bg:#0c1730;--card:#14264a;--cream:#0f1d3c;--ink:#f4ecd0;--ink2:#b9c2d8;--ink3:#9aa6c4;--line:#d8c99a33;--on:#f4ecd0;--teal:#d8c99a;--sh:0 0 0 1px #d8c99a44;color:var(--ink);color-scheme:dark}
