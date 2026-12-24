@@ -113,8 +113,8 @@
   const chance = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 
   /* star atlas: the generation is the distance from the centre, the evidence is the size of the star */
-  /* The twelve signs, in Hebrew, as on synagogue floors and ceilings. They mark the year. They say nothing about a person. */
-  const SIGNS = [["aries","טלה", "Aries, the ram"],["taurus","שור", "Taurus, the bull"],["gemini","תאומים", "Gemini, the twins"],["cancer","סרטן", "Cancer, the crab"],["leo","אריה", "Leo, the lion"],["virgo","בתולה", "Virgo, the maiden"],["libra","מאזנים", "Libra, the scales"],["scorpius","עקרב", "Scorpio, the scorpion"],["sagittarius","קשת", "Sagittarius, the archer"],["capricornus","גדי", "Capricorn, the sea goat"],["aquarius","דלי", "Aquarius, the water carrier"],["pisces","דגים", "Pisces, the fish"]];
+  /* The twelve signs and their Hebrew months, as on synagogue floors and ceilings. They mark the year. They say nothing about a person. */
+  const SIGNS = [["aries","טלה","ניסן","Taleh, the ram","Nisan"],["taurus","שור","אייר","Shor, the bull","Iyar"],["gemini","תאומים","סיון","Te’omim, the twins","Sivan"],["cancer","סרטן","תמוז","Sartan, the crab","Tammuz"],["leo","אריה","אב","Aryeh, the lion","Av"],["virgo","בתולה","אלול","Betulah, the maiden","Elul"],["libra","מאזנים","תשרי","Moznayim, the scales","Tishri"],["scorpius","עקרב","חשון","Akrav, the scorpion","Cheshvan"],["sagittarius","קשת","כסלו","Keshet, the bow","Kislev"],["capricornus","גדי","טבת","Gedi, the kid","Tevet"],["aquarius","דלי","שבט","Deli, the bucket","Shevat"],["pisces","דגים","אדר","Dagim, the fish","Adar"]];
   /* Nobody is in the centre. Every line of the family has its own part of the ring, and the lines meet where families married.
      The places come from a small, fixed simulation: linked people pull together, all people push apart, the middle stays open. */
   const ORDER = ["khar","vor","self","gold","gal","iasiM","war","mie"], seats = {};
@@ -148,15 +148,18 @@
   /* The twelve signs are only a picture behind the stars: a click on one does nothing. */
   const placed = (f, x, y, z, name, turn) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
-  /* the engraved rim: a scale of degrees, and the Hebrew name of each sign beside its figure */
+  /* the rim: each sign and its Hebrew month in Rashi script, between two thin lines */
   function rim(r0, r1, u){
-    const e = el("g", {class:"brass", "aria-hidden":true}, g), at = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, disc = r => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`, mid = (r0 + 17 * u + r1 - 7 * u) / 2; let fine = "", walls = "";
+    const e = el("g", {class:"brass", "aria-hidden":true}, g), at = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, disc = r => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`, mid = (r0 + r1) / 2;
     el("path", {d:disc(r1) + disc(r0), class:"band0", "fill-rule":"evenodd"}, e);
-    for (const [r, w] of [[r1, 2.4], [r1 - 7 * u, 1], [r0 + 17 * u, 1]]) el("circle", {r, "stroke-width":w * u}, e);
-    for (let i = 0; i < 360; i++) { const a = i * RAD; if (i % 30) fine += `M${at(r0 + 17 * u, a)}L${at(r0 + (i % 10 ? i % 5 ? 11 : 7 : 3) * u, a)}`; else walls += `M${at(r0, a)}L${at(r1, a)}`; }
-    el("path", {d:fine, "stroke-width":u, opacity:.85}, e); el("path", {d:walls, "stroke-width":2 * u}, e);
-    SIGNS.forEach(([, name], i) => { const deg = i * 30 - 105, a = deg * RAD, b = (deg - 15) * RAD, turn = deg + 90 + (Math.sin(a) > 0 ? 180 : 0);   /* the names in the lower half are turned, so that no name is upside down */
-      el("text", {transform:`translate(${at(mid, a)}) rotate(${turn})`, "font-size":31 * u, direction:"rtl", lang:"he"}, e).textContent = name; el("path", {d:star(Math.cos(b) * mid, Math.sin(b) * mid, 9 * u), class:"stud"}, e); });
+    for (const r of [r1 - 6 * u, r0 + 6 * u]) el("circle", {r, "stroke-width":1.2 * u}, e);
+    SIGNS.forEach(([, name, month, sign, moon], i) => {
+      /* The letters follow the curve. In the lower half they face the other way, so that no word is upside down. */
+      const deg = i * 30 - 105, a = deg * RAD, b = (deg - 15) * RAD, low = Math.sin(a) > 0, s = 36 * u / 1000, word = [...[...name].map(c => [...RASHI[c], "letter"]), [420], ...[...month].map(c => [...RASHI[c], "letter month"])], long = word.reduce((n, [w]) => n + w * s, 0), side = low ? 1 : -1; let go = -long / 2;
+      for (const [w, d, c] of word) { const q = a + side * (go + w * s / 2) / mid; go += w * s; if (d) el("path", {d, class:c, transform:`translate(${at(mid, q)}) rotate(${(q / RAD + (low ? 270 : 90)).toFixed(2)}) scale(${s.toFixed(5)}) translate(${-w / 2} 330)`}, e); }
+      el("path", {d:`M${at(mid, a - long / 2 / mid)}A${mid} ${mid} 0 0 1 ${at(mid, a + long / 2 / mid)}`, class:"word", "stroke-width":36 * u}, e).innerHTML = `<title>${sign} · ${moon}</title>`;
+      el("circle", {cx:Math.cos(b) * mid, cy:Math.sin(b) * mid, r:4 * u, class:"stud"}, e);
+    });
   }
   function sky(tree){
     const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
@@ -168,7 +171,7 @@
     const ring = (r, c) => el("circle", {r, class:c}, g);
     ring(R + 14, "dome"); ring(R + 5, "rimline"); rim(R + 14, out, u);
     /* the twelve signs, behind the stars */
-    SIGNS.forEach(([f, , name]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, name, SPOT[f][3]); });
+    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, `${sign} · ${moon}`, SPOT[f][3]); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */
@@ -339,7 +342,7 @@
     if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; }   /* start close enough to read */
     (glide ? pz.go : pz.set)(k, x, y);
   }
-  FT.skyNotes = () => S.kind === "sky" ? "The twelve signs mark the year. They are not anyone’s birth sign. " + SIGN_SOURCE : "";
+  FT.skyNotes = () => S.kind === "sky" ? "The twelve signs mark the year. They are not anyone’s birth sign. The ring names each sign and its Hebrew month in Rashi script. Clockwise from the top: " + SIGNS.map(([, , , sign, moon]) => `${sign} (${moon})`).join("; ") + ". " + SIGN_SOURCE : "";
   function render(keep){
     stand(); deep = null; g.innerHTML = ""; cells = {}; lines = {}; bonds = {}; over = null; svg.dataset.kind = document.body.dataset.chart = S.kind;
     const defs = el("defs", {}, g);
