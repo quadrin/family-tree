@@ -140,10 +140,11 @@
   }
   /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. The last number turns a figure, in degrees. */
   const SPOT = {aries:[-.2,-.75,.36], taurus:[.19,-.76,.34], gemini:[.575,-.525,.34], cancer:[.75,-.2,.34], leo:[.76,.18,.34], virgo:[.55,.575,.4,-38], libra:[.2,.75,.34,-17], scorpius:[-.2,.75,.36], sagittarius:[-.55,.55,.4], capricornus:[-.75,.2,.36], aquarius:[-.75,-.2,.36], pisces:[-.55,-.55,.37]};
-  /* one figure, large, with its name and where it comes from */
+  /* the Mona Lisa of the Galilee, large, with its name and where it comes from */
   const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
-  const figure = (f, name) => { const he = SIGNS.find(s => s[0] === f)?.[1]; big.className = he ? "sign" : ""; big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}${he ? ` <span lang="he" dir="rtl">${he}</span>` : ""}</h2><p>${he ? "One of the twelve signs of the year" : "From the Dionysus floor of a Roman house at Sepphoris"}</p><p class="by">${SIGN_CREDIT[he ? "zodiac" : "mona"]}</p><button class="btn">Close</button>`; big.showModal(); };
-  const placed = (f, x, y, z, name, turn) => { const e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:f === "mona" ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), tabindex:0, role:"button", "aria-label":name + ", see it larger"}, g); e.innerHTML = `<title>${name}</title>`;
+  const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>From the Dionysus floor of a Roman house at Sepphoris</p><p class="by">${SIGN_CREDIT[f]}</p><button class="btn">Close</button>`; big.showModal(); };
+  /* The twelve signs are only a picture behind the stars: a click on one does nothing. */
+  const placed = (f, x, y, z, name, turn) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
   function sky(tree){
     const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
