@@ -278,7 +278,7 @@ figure svg.mm{width:100%;height:auto;stroke:none;border-radius:4px;background:#d
 
 /* ---- star atlas sample ---- */
 #night{position:absolute;inset:0;width:100%;height:100%;display:none}body[data-chart=sky] #night{display:block}#tree{position:relative}
-.dome{fill:#14264a;stroke:#d8c99a;stroke-width:2}.field{fill:#0f1d3c;stroke:#d8c99a;stroke-width:2}.rimline{fill:none;stroke:#d8c99a;stroke-width:1;opacity:.7}
+.dome{fill:#14264a;stroke:var(--edge);stroke-width:2}.field{fill:#0f1d3c;stroke:var(--edge);stroke-width:2}.rimline{fill:none;stroke:var(--edge);stroke-width:1;opacity:.7}
 .grid{stroke:#6f84b0;stroke-width:.8;stroke-dasharray:2 6;opacity:.55}.spoke{fill:none;stroke:#6f84b0;stroke-width:.8;opacity:.35}
 .web{opacity:.7;stroke-width:1.5;transition:stroke-width .3s,opacity .3s}.web.up,.web.lit{stroke-width:4;opacity:1;stroke-dasharray:none}
 #tree[data-kind=sky] .cell text{fill:#f4ecd0;stroke:#14264a;stroke-width:5px}.cell.near .halo{stroke:#f4ecd0}
@@ -317,8 +317,9 @@ body:is([data-view=artifacts],[data-view=timeline]) #scrim{background:rgba(8,14,
 svg.star{width:16px;height:16px;stroke:none}
 
 /* star atlas: the engraved rim and the line to one person */
-.brass{pointer-events:none}.brass :is(circle,path){fill:none;stroke:#d8c99a}.brass .band0{fill:#0f1d3c;stroke:none}.brass .stud{fill:#d8c99a;stroke:none}
-.brass .letter{fill:#e9dcb0;stroke:none}.brass .word{stroke:transparent;pointer-events:stroke}
+#tree{--band:#2b4d90;--ink:#fff8e6;--rule:#a9c5f7;--edge:#6f93d6}
+.brass{pointer-events:none}.brass circle{fill:none;stroke:var(--rule)}.brass .band0{fill:var(--band)}.brass .stud{fill:var(--rule);stroke:none}
+.brass .letter{fill:var(--ink)}.brass .month{opacity:.72}.brass .word{fill:none;stroke:transparent;pointer-events:stroke}
 .cell,.fig.sign{transition:opacity .3s}.web.on{stroke-width:4;opacity:1;stroke-dasharray:none}
 #tree.trace .cell:not(.on){opacity:.2}#tree.trace .web:not(.on){opacity:.1}#tree.trace .fig.sign{opacity:.22}#tree[data-kind=sky] .cell.on text{font-weight:500}
 body[data-view=tree][data-chart=sky] #tip{background:#0f1d3c;border:1px solid #d8c99a;color:#f4ecd0;border-radius:12px;padding:11px 16px;max-width:320px}

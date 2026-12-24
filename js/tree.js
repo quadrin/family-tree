@@ -140,31 +140,27 @@
     for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R);
     return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
   }
-  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. The last number turns a figure, in degrees. */
-  const SPOT = {aries:[-.2,-.75,.36], taurus:[.19,-.76,.34], gemini:[.56,-.525,.33], cancer:[.75,-.2,.34], leo:[.76,.18,.34], virgo:[.555,.555,.36,-45], libra:[.2,.75,.34,-17], scorpius:[-.2,.75,.36], sagittarius:[-.555,.555,.36,45], capricornus:[-.75,.2,.36], aquarius:[-.75,-.2,.36], pisces:[-.55,-.55,.37]};
+  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. */
+  const SPOT = {aries:[-.2,-.76,.31], taurus:[.19,-.76,.31], gemini:[.56,-.53,.3], cancer:[.765,-.2,.3], leo:[.76,.2,.3], virgo:[.56,.55,.31], libra:[.2,.76,.31], scorpius:[-.2,.76,.31], sagittarius:[-.555,.555,.29], capricornus:[-.76,.2,.31], aquarius:[-.765,-.2,.28], pisces:[-.56,-.55,.3]};
   /* the Mona Lisa of the Galilee, large, with its name and where it comes from */
   const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
   const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>From the Dionysus floor of a Roman house at Sepphoris</p><p class="by">${SIGN_CREDIT[f]}</p><button class="btn">Close</button>`; big.showModal(); };
   /* The twelve signs are only a picture behind the stars: a click on one does nothing. */
-  const placed = (f, x, y, z, name, turn) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
+  const placed = (f, x, y, z, name) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
-  /* the rim: each sign and its Hebrew month in Rashi script, between two borders of triangles, as painted in the wooden synagogues of Galicia */
+  /* the rim: each sign and its Hebrew month in Rashi script, between two thin lines */
   function rim(r0, r1, u){
-    const e = el("g", {class:"brass", "aria-hidden":true}, g), at = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, disc = r => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`, mid = (r0 + r1) / 2, edge = 10 * u; let teeth = "", walls = "";
+    const e = el("g", {class:"brass", "aria-hidden":true}, g), at = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, disc = r => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`, mid = (r0 + r1) / 2;
     el("path", {d:disc(r1) + disc(r0), class:"band0", "fill-rule":"evenodd"}, e);
-    for (let i = 0; i < 180; i++) { const a = i * 2 * RAD, h = RAD * .82; teeth += `M${at(r1, a - h)}L${at(r1, a + h)}L${at(r1 - edge + 2 * u, a)}ZM${at(r0, a + RAD - h)}L${at(r0, a + RAD + h)}L${at(r0 + edge - 2 * u, a + RAD)}Z`; }
-    el("path", {d:teeth, class:"stud"}, e);
-    for (const [r, w] of [[r1, 2.4], [r1 - edge, 1], [r0 + edge, 1]]) el("circle", {r, "stroke-width":w * u}, e);
-    for (let i = 0; i < 12; i++) walls += `M${at(r0 + edge, i * 30 * RAD)}L${at(r1 - edge, i * 30 * RAD)}`; el("path", {d:walls, "stroke-width":u, opacity:.6}, e);
+    for (const r of [r1 - 6 * u, r0 + 6 * u]) el("circle", {r, "stroke-width":1.2 * u}, e);
     SIGNS.forEach(([, name, month, sign, moon], i) => {
       /* The letters follow the curve. In the lower half they face the other way, so that no word is upside down. */
-      const deg = i * 30 - 105, a = deg * RAD, b = (deg - 15) * RAD, low = Math.sin(a) > 0, s = 32.5 * u / 1000, word = [...name, " ", "·", " ", ...month].map(c => RASHI[c] || [c === "·" ? 170 : 190]), long = word.reduce((n, [w]) => n + w * s, 0), side = low ? 1 : -1; let go = -long / 2, d = "";
-      for (const [w, d] of word) { const q = a + side * (go + w * s / 2) / mid; go += w * s; if (d) el("path", {d, class:"letter", transform:`translate(${at(mid, q)}) rotate(${(q / RAD + (low ? 270 : 90)).toFixed(2)}) scale(${s.toFixed(5)}) translate(${-w / 2} 340)`}, e); else if (w === 170) el("circle", {cx:Math.cos(q) * mid, cy:Math.sin(q) * mid, r:2.6 * u, class:"stud"}, e); }
+      const deg = i * 30 - 105, a = deg * RAD, b = (deg - 15) * RAD, low = Math.sin(a) > 0, s = 36 * u / 1000, word = [...[...name].map(c => [...RASHI[c], "letter"]), [420], ...[...month].map(c => [...RASHI[c], "letter month"])], long = word.reduce((n, [w]) => n + w * s, 0), side = low ? 1 : -1; let go = -long / 2;
+      for (const [w, d, c] of word) { const q = a + side * (go + w * s / 2) / mid; go += w * s; if (d) el("path", {d, class:c, transform:`translate(${at(mid, q)}) rotate(${(q / RAD + (low ? 270 : 90)).toFixed(2)}) scale(${s.toFixed(5)}) translate(${-w / 2} 330)`}, e); }
       el("path", {d:`M${at(mid, a - long / 2 / mid)}A${mid} ${mid} 0 0 1 ${at(mid, a + long / 2 / mid)}`, class:"word", "stroke-width":36 * u}, e).innerHTML = `<title>${sign} · ${moon}</title>`;
-      for (let p = 0; p < 6; p++) { d += petal(Math.cos(b) * mid, Math.sin(b) * mid, 12.5 * u, b + p * Math.PI / 3); } el("circle", {cx:Math.cos(b) * mid, cy:Math.sin(b) * mid, r:15.5 * u, class:"band0"}, e); el("path", {d, class:"stud"}, e);
+      el("circle", {cx:Math.cos(b) * mid, cy:Math.sin(b) * mid, r:4 * u, class:"stud"}, e);
     });
   }
-  const petal = (x, y, r, a) => { const q = (n, t) => `${(x + Math.cos(a + t) * n).toFixed(1)} ${(y + Math.sin(a + t) * n).toFixed(1)}`; return `M${x.toFixed(1)} ${y.toFixed(1)}Q${q(r * .62, .5)} ${q(r, 0)}Q${q(r * .62, -.5)} ${x.toFixed(1)} ${y.toFixed(1)}Z`; };
   function sky(tree){
     const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
     const every = [...all, ...kin], links = [], tie = (u, v) => u && v && links.push([u, v]);
@@ -175,7 +171,7 @@
     const ring = (r, c) => el("circle", {r, class:c}, g);
     ring(R + 14, "dome"); ring(R + 5, "rimline"); rim(R + 14, out, u);
     /* the twelve signs, behind the stars */
-    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, `${sign} · ${moon}`, SPOT[f][3]); });
+    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, `${sign} · ${moon}`); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */
