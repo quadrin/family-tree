@@ -354,9 +354,9 @@ body[data-view=tree][data-chart=sky] #tip b{display:block;font:500 20px/1.2 var(
 /* star atlas: walk around the side */
 #walkBtn{display:none!important}body[data-view=tree][data-chart=sky] #walkBtn{display:grid!important}
 #walk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:14px;padding:5px 6px 5px 18px;border-radius:25px;background:#0f1d3c;border:1px solid #d8c99a55;color:#b9c2d8;font-size:14.5px;white-space:nowrap}
-body.walking[data-view=tree] #walk{display:flex}#walk button{min-height:38px;padding:0 15px;border-radius:19px;background:#f4ecd0;color:#0c1730}
+body.walking[data-view=tree] #walk{display:flex;animation:rise .4s .9s both}#walk button{min-height:38px;padding:0 15px;border-radius:19px;background:#f4ecd0;color:#0c1730}
 .tube{opacity:0;pointer-events:none}.hoop{fill:#1a2f5c;fill-opacity:.2;stroke:#d8c99a;stroke-opacity:.5;stroke-width:1}.depth{fill:#f4ecd0;font-family:var(--serif);text-anchor:middle}
-.dome,.band0{transition:fill-opacity .5s}.hers,.cell text{transition:opacity .3s}
-#tree.walk .dome{fill-opacity:.6}#tree.walk .hers{opacity:0;pointer-events:none}#tree.walk .fig.sign{opacity:.4}#tree.walk.trace .fig.sign{opacity:.14}
+.dome,.band0{transition:fill-opacity .9s}.hers{transition:opacity .5s}#tree[data-kind=sky] .cell text{transition:opacity .35s,transform .35s}#tree.swing :is(.cell text,.depth){opacity:0!important;transition:opacity .18s}.depth{transition:opacity .35s}
+#tree.walk .dome{fill-opacity:.6}#tree.walk .hers{opacity:0;pointer-events:none}#tree.walk .fig.sign{opacity:.4;transition:opacity .5s}#tree.walk.trace .fig.sign{opacity:.14}
 #tree.walk .cell.mute text{opacity:0}#tree.walk .cell.mute:is(.on,.sel,:hover,:focus-visible) text{opacity:1}
-@media (prefers-reduced-motion:reduce){.dome,.band0,.hers,.cell text{transition:none}}
+@media (prefers-reduced-motion:reduce){body.walking[data-view=tree] #walk{animation:none}.dome,.band0,.hers,.depth,#tree .fig.sign,#tree[data-kind=sky] .cell text,#tree.swing :is(.cell text,.depth){transition:none!important}}

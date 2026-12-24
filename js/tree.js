@@ -6,12 +6,12 @@
   const gens = () => S.kind === "cut" ? S.cutGens : S.gens;
   const kinOf = tree => tree.id === "root" ? KIN : {sibs:[], half:[]};
   const LEVELS = [{v:1, t:"Documented and probable"}, {v:2, t:"Include possible"}, {v:3, t:"Include hypotheses"}];
-  const pz = panZoom(svg, {onChange:v => { drift(v); if (walking && deep && !spin) pose(); const b = document.querySelector("#ctl .pc"); if (b && view === "tree") b.textContent = Math.round(v.k / v.home * 100) + "%"; }});
+  const pz = panZoom(svg, {onChange:v => { drift(v); if (walking && deep && !spin) { pose("keep"); clearTimeout(calm); calm = setTimeout(() => walking && deep && !spin && pose(), 140); } const b = document.querySelector("#ctl .pc"); if (b && view === "tree") b.textContent = Math.round(v.k / v.home * 100) + "%"; }});
   let box = {x:-700, y:-700, w:1400, h:900}, cells = {}, lines = {}, bonds = {};
 
   /* the night turns a little with the person who walks around the atlas */
   const turn = {a:0, b:0}, drift = v => FT.night?.move({k:v.k, x:v.x - turn.a * 5000, y:v.y + turn.b * 5000});
-  let deep = null, walking = false;
+  let deep = null, walking = false, calm = 0;
 
   const shown = id => id && STATUS[P[id].st].lv <= S.level;
   const grow = (id, d) => ({id, d, kids:d >= gens() ? [] : ["f","m"].map(k => P[id][k]).filter(shown).map(k => grow(k, d + 1))});
@@ -258,25 +258,27 @@
     return [X * p, (y * f * Math.cos(b) - q * Math.sin(b)) * p, p * f];
   }
   const hoop = (r, z, t) => Array.from({length:60}, (_, i) => at3(Math.cos(i * 6 * RAD) * r, Math.sin(i * 6 * RAD) * r, z, t));
-  function pose(){
+  function pose(mode = "free"){   /* names: "free" finds the best places, "keep" only fades a name that is covered, "none" leaves them alone */
     const {a, b} = turn, flat0 = !a && !b, s = Math.min(1, Math.hypot(Math.sin(a), Math.sin(b))), n1 = v => v.toFixed(1), line = l => "M" + l.map(q => n1(q[0]) + " " + n1(q[1])).join("L");
     const {R, out, gap, long, most, front, hers, tube, ties, stars, rings, rails, near, last} = deep, [e0, e1, s0, s1] = [[-out, 0], [out, 0], [0, -out], [0, out]].map(q => at3(...q, 0)), m = [(e1[0] - e0[0]) / 2 / out, (e1[1] - e0[1]) / 2 / out, (s1[0] - s0[0]) / 2 / out, (s1[1] - s0[1]) / 2 / out, (e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2];
     svg.classList.toggle("walk", !flat0); tube.style.opacity = Math.min(1, s * 2); for (const e of [front, hers]) flat0 ? e.removeAttribute("transform") : e.setAttribute("transform", `matrix(${m.map(v => +v.toFixed(5)).join(" ")})`);
-    if (flat0) { for (const [e, u, v] of ties) { e.setAttribute("d", `M${u.x} ${u.y}L${v.x} ${v.y}`); e.removeAttribute("stroke-opacity"); } for (const t of stars) { t.e.removeAttribute("transform"); t.e.classList.remove("mute"); t.text.removeAttribute("transform"); t.slot = 0; } return drift(pz); }
+    if (flat0) { for (const [e, u, v] of ties) { e.setAttribute("d", `M${u.x} ${u.y}L${v.x} ${v.y}`); e.removeAttribute("stroke-opacity"); } for (const t of stars) { t.e.removeAttribute("transform"); t.e.classList.remove("mute"); t.text.style.transform = ""; t.slot = 0; } return drift(pz); }
     rings.forEach((e, i) => e.setAttribute("d", line(hoop(R, (most - i) * gap)) + "Z"));
     rails.forEach((e, i) => { const x = Math.cos(i * 30 * RAD) * R, y = Math.sin(i * 30 * RAD) * R; e.setAttribute("d", line([at3(x, y, 0), at3(x, y, long)])); });
     const small = Math.max(1, Math.min(2, .5 / pz.k)), names = (1.2 * small) ** Math.min(1, s * 2), where = new Map(), kept = [];
     for (const t of stars) { const q = at3(t.n.x, t.n.y, t.z), k = t.k = q[2] * names; t.q = q; where.set(t.n, q); t.e.setAttribute("transform", `translate(${n1(q[0])} ${n1(q[1])}) scale(${k.toFixed(3)}) translate(${-t.n.x} ${-t.n.y})`); }
     for (const [e, u, v, far] of ties) { e.setAttribute("d", line([where.get(u), where.get(v)])); e.setAttribute("stroke-opacity", (1 - .35 * s * Math.min(1, (S.root === "root" ? GEN[far.id] : far.d) / most)).toFixed(2)); }
     /* a name keeps its place while that place is free, then tries the other sides of its star. If none is free, the nearer generation keeps its name. */
+    if (mode !== "none") {
     const dots = stars.map(t => { const d = t.r * .55 * t.k; return [t.q[0] - d, t.q[1] - d, t.q[0] + d, t.q[1] + d, t]; }), meet = (c, o) => c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1];
     const put = t => {
       const [x0, y0, x1, y1] = t.b, w = x1 - x0, h = y1 - y0, {x, y} = t.n, d = t.r + 5, slots = [[x0, y0], [x + d, y - h / 2], [x - d - w, y - h / 2], [x - w / 2, y + d], [x - w / 2, y - d - h]];
       const box = i => { const [X, Y] = slots[i], l = t.q[0] + (X - x) * t.k, m = t.q[1] + (Y - y) * t.k; return [l, m, l + w * t.k, m + h * t.k]; }, free = i => { const o = box(i); return !kept.some(c => meet(c, o)) && !dots.some(c => c[4] !== t && meet(c, o)); };
-      const i = [t.slot, 0, 1, 2, 3, 4].find(free); t.e.classList.toggle("mute", i === undefined); if (i === undefined) return;
-      kept.push(box(i)); t.slot = i; i ? t.text.setAttribute("transform", `translate(${n1(slots[i][0] - x0)} ${n1(slots[i][1] - y0)})`) : t.text.removeAttribute("transform");
+      const i = (mode === "keep" ? [t.slot] : [t.slot, 0, 1, 2, 3, 4]).find(free); t.e.classList.toggle("mute", i === undefined); if (i === undefined) return;
+      kept.push(box(i)); t.slot = i; t.text.style.transform = i ? `translate(${n1(slots[i][0] - x0)}px,${n1(slots[i][1] - y0)}px)` : "";
     };
     const was = stars.map(t => t.e.classList.contains("mute")); stars.forEach((t, i) => was[i] || put(t)); stars.forEach((t, i) => was[i] && put(t));
+    }
     for (const [e, z, r] of [[near, 0, out], [last, long, R]]) { const l = hoop(r, z), low = l.reduce((p, q) => q[1] > p[1] ? q : p); e.setAttribute("x", n1(low[0])); e.setAttribute("y", n1(low[1] + 40 + 6 * small)); e.setAttribute("font-size", n1(30 * Math.min(1.5, small))); }
     drift(pz);
   }
@@ -285,21 +287,33 @@
     let w = 0, h = 0; for (const a of [0, 20, 40, 57, 70]) for (const [r, z] of [[deep.out, 0], [deep.R, deep.long]]) for (const [x, y] of hoop(r, z, {a:a * RAD, b:SIDE.b})) { w = Math.max(w, Math.abs(x)); h = Math.max(h, Math.abs(y)); }
     return {x:-w, y:-h - 6, w:2 * w, h:2 * h + 66};
   }
-  let spin = 0, seat = null;   /* seat: where the sky was before the walk */
-  function swing(a, b){
-    cancelAnimationFrame(spin); const o = {...turn}, t0 = performance.now(), long = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 1100;
-    const step = t => { const u = Math.max(0, Math.min(1, (t - t0) / long)), e = u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2; turn.a = o.a + (a - o.a) * e; turn.b = o.b + (b - o.b) * e; pose(); spin = u < 1 ? requestAnimationFrame(step) : 0; };
+  let spin = 0, seat = null, aim = null;   /* seat: where the sky was before the walk. aim: where the hand wants it */
+  const still = () => { cancelAnimationFrame(spin); spin = 0; aim = null; svg.classList.remove("swing"); };
+  /* one movement: the turn, the zoom and the place all start, slow down and stop together. The names go out first and come back when the sky is still. */
+  function swing(a, b, [k, x, y]){
+    still(); const o = {...turn, k:pz.k, x:pz.x, y:pz.y}, far = Math.hypot(a - o.a, b - o.b), long = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 500 + 1100 * Math.min(1, far); let t0;
+    svg.classList.add("swing");
+    const step = t => {
+      t0 ??= t; const u = Math.min(1, (t - t0) / long), e = u * u * u * (u * (6 * u - 15) + 10), to = (p, q) => p + (q - p) * e; turn.a = to(o.a, a); turn.b = to(o.b, b); pz.set(to(o.k, k), to(o.x, x), to(o.y, y));
+      if (u < 1) { pose("none"); spin = requestAnimationFrame(step); } else { pose(); still(); }
+    };
     spin = requestAnimationFrame(step);
+  }
+  /* the sky follows the hand with a little weight, then the names settle */
+  function follow(){
+    const near = aim && Math.hypot(aim.a - turn.a, aim.b - turn.b) < .002, g = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : .24; if (!aim) return;
+    turn.a += (aim.a - turn.a) * (near ? 1 : g); turn.b += (aim.b - turn.b) * (near ? 1 : g);
+    if (near && !svg.classList.contains("drag")) { still(); return pose(); } pose("keep"); spin = requestAnimationFrame(follow);
   }
   const told = () => { document.body.classList.toggle("walking", walking); const b = $("#walkBtn"), t = walking ? "Back to the front" : "Walk around the side"; b.setAttribute("aria-pressed", walking); b.setAttribute("aria-label", t); b.title = t; };
   function walk(on){
-    if (S.kind !== "sky" || on === walking) return; if (on) seat = {k:pz.k, x:pz.x, y:pz.y, rest}; walking = on; look(null); hideTip(); told();
-    pz.turn = on ? (dx, dy) => { cancelAnimationFrame(spin); spin = 0; const lim = (v, m) => Math.max(-m, Math.min(m, v)); turn.a = lim(turn.a - dx * .0052, 76 * RAD); turn.b = lim(turn.b + dy * .003, 32 * RAD); pose(); } : null;
-    pz.drop = on ? () => { if (Math.abs(turn.a) < 11 * RAD && Math.abs(turn.b) < 14 * RAD) walk(false); } : null;   /* near the front, it settles there */
-    if (on || !seat || !panel.hidden) fit(true); else { pz.go(seat.k, seat.x, seat.y); rest = seat.rest; }
-    on ? swing(SIDE.a, SIDE.b) : swing(0, 0);
+    if (S.kind !== "sky" || on === walking) return; if (on && !(turn.a || turn.b)) seat = {k:pz.k, x:pz.x, y:pz.y, rest}; walking = on; look(null); hideTip(); told();
+    pz.turn = on ? (dx, dy) => { const lim = (v, m) => Math.max(-m, Math.min(m, v)); if (!aim) { still(); aim = {...turn}; spin = requestAnimationFrame(follow); } aim.a = lim(aim.a - dx * .0052, 76 * RAD); aim.b = lim(aim.b + dy * .003, 32 * RAD); } : null;
+    pz.drop = on ? () => { const q = aim || turn; if (Math.abs(q.a) < 11 * RAD && Math.abs(q.b) < 14 * RAD) walk(false); } : null;   /* near the front, it settles there */
+    const to = on || !seat || !panel.hidden ? fit(true, true) : [seat.k, seat.x, seat.y]; if (!on && seat) rest = seat.rest;
+    on ? swing(SIDE.a, SIDE.b, to) : swing(0, 0, to);
   }
-  const stand = () => { cancelAnimationFrame(spin); spin = 0; turn.a = turn.b = 0; walking = false; seat = pz.turn = pz.drop = null; svg.classList.remove("walk"); told(); };
+  const stand = () => { still(); turn.a = turn.b = 0; walking = false; seat = pz.turn = pz.drop = null; svg.classList.remove("walk"); told(); };
   $("#walkBtn").addEventListener("click", () => walk(!walking)); $("#walk button").addEventListener("click", () => { walk(false); $("#walkBtn").focus({preventScroll:true}); });
   addEventListener("keydown", e => {
     if (!walking || view !== "tree" || e.metaKey || e.ctrlKey || e.altKey || !panel.hidden || !$("#sheet").hidden || !$("#palette").hidden || document.querySelector("dialog[open]")) return;
@@ -313,12 +327,13 @@
     const n = beside() && S.sel && cells[S.sel]?.querySelector(".halo"); if (!n) return; const over = n.getAttribute("cx") * pz.k + pz.x - (innerWidth - beside() - 90); if (over > 0) pz.go(pz.k, pz.x - over, pz.y);
   }
   const flatBox = () => box;
-  function fit(glide){
+  function fit(glide, ask){
     rest = true; const box = walking ? room() : flatBox();
     const W = innerWidth - beside(), H = innerHeight, m = phone() ? {t:66, b:walking ? 80 : 16, s:walking ? 22 : 10} : walking ? {t:18, b:78, s:18} : S.kind === "sky" ? {t:18, b:18, s:18} : {t:62, b:76, s:34};
     let k = Math.min((W - 2 * m.s) / box.w, (H - m.t - m.b) / box.h, 1.5);
     let x = W / 2 - (box.x + box.w / 2) * k, y = m.t + (H - m.t - m.b - box.h * k) / 2 - box.y * k;
     if (S.kind === "ped") { k = Math.max(k, phone() ? .62 : .72); const [r] = [cells[S.root].querySelector("rect")]; x = m.s; y = H / 2 - (+r.getAttribute("y") + 28) * k; if (box.h * k < H - m.t - m.b) y = m.t + (H - m.t - m.b - box.h * k) / 2; }
+    if (ask) { if (!walking) pz.home = k; return [k, x, y]; }
     if (walking) return (glide ? pz.go : pz.set)(k, x, y);
     pz.home = k;
     if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; }   /* start close enough to read */
