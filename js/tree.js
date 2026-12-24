@@ -140,13 +140,13 @@
     for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R);
     return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
   }
-  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. */
-  const SPOT = {aries:[-.2,-.76,.31], taurus:[.19,-.76,.31], gemini:[.56,-.53,.3], cancer:[.765,-.2,.3], leo:[.76,.2,.3], virgo:[.56,.55,.31], libra:[.2,.76,.31], scorpius:[-.2,.76,.31], sagittarius:[-.555,.555,.29], capricornus:[-.76,.2,.31], aquarius:[-.765,-.2,.28], pisces:[-.56,-.55,.3]};
+  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. The last number turns a figure, in degrees. */
+  const SPOT = {aries:[-.2,-.75,.36], taurus:[.19,-.76,.34], gemini:[.575,-.525,.34], cancer:[.75,-.2,.34], leo:[.76,.18,.34], virgo:[.55,.575,.4,-38], libra:[.2,.75,.34,-17], scorpius:[-.2,.75,.36], sagittarius:[-.55,.55,.4], capricornus:[-.75,.2,.36], aquarius:[-.75,-.2,.36], pisces:[-.55,-.55,.37]};
   /* the Mona Lisa of the Galilee, large, with its name and where it comes from */
   const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
   const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>From the Dionysus floor of a Roman house at Sepphoris</p><p class="by">${SIGN_CREDIT[f]}</p><button class="btn">Close</button>`; big.showModal(); };
   /* The twelve signs are only a picture behind the stars: a click on one does nothing. */
-  const placed = (f, x, y, z, name) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
+  const placed = (f, x, y, z, name, turn) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
   /* the rim: each sign and its Hebrew month in Rashi script, between two thin lines */
   function rim(r0, r1, u){
@@ -171,7 +171,7 @@
     const ring = (r, c) => el("circle", {r, class:c}, g);
     ring(R + 14, "dome"); ring(R + 5, "rimline"); rim(R + 14, out, u);
     /* the twelve signs, behind the stars */
-    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, `${sign} · ${moon}`); });
+    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, `${sign} · ${moon}`, SPOT[f][3]); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */

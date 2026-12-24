@@ -317,7 +317,7 @@ body:is([data-view=artifacts],[data-view=timeline]) #scrim{background:rgba(8,14,
 svg.star{width:16px;height:16px;stroke:none}
 
 /* star atlas: the engraved rim and the line to one person */
-#tree{--band:#2b4d90;--ink:#fff8e6;--rule:#a9c5f7;--edge:#6f93d6}
+#tree{--band:transparent;--ink:#e3eaf8;--rule:#5674b0;--edge:#5674b0}
 .brass{pointer-events:none}.brass circle{fill:none;stroke:var(--rule)}.brass .band0{fill:var(--band)}.brass .stud{fill:var(--rule);stroke:none}
 .brass .letter{fill:var(--ink)}.brass .month{opacity:.72}.brass .word{fill:none;stroke:transparent;pointer-events:stroke}
 .cell,.fig.sign{transition:opacity .3s}.web.on{stroke-width:4;opacity:1;stroke-dasharray:none}
