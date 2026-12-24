@@ -140,8 +140,8 @@
     for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R);
     return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
   }
-  /* center and size of each picture, as parts of R. The prayer book has one picture for the kid and the bucket: the kid drinks at the well. It stands between the two signs. */
-  const SPOT = {aries:[-0.201,-0.749,.285], taurus:[0.201,-0.749,.285], gemini:[0.548,-0.548,.285], cancer:[0.749,-0.201,.285], leo:[0.749,0.201,.285], virgo:[0.548,0.548,.285], libra:[0.201,0.749,.285], scorpius:[-0.201,0.749,.285], sagittarius:[-0.548,0.548,.285], aquarius:[-0.775,0.000,.285], pisces:[-0.548,-0.548,.285]};
+  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky. */
+  const SPOT = {aries:[-0.201,-0.749,.31], taurus:[0.201,-0.749,.31], gemini:[0.548,-0.548,.31], cancer:[0.749,-0.201,.31], leo:[0.749,0.201,.31], virgo:[0.548,0.548,.31], libra:[0.201,0.749,.31], scorpius:[-0.201,0.749,.31], sagittarius:[-0.548,0.548,.31], capricornus:[-0.749,0.201,.31], aquarius:[-0.749,-0.201,.31], pisces:[-0.548,-0.548,.31]};
   /* the Mona Lisa of the Galilee, large, with its name and where it comes from */
   const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
   const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>From the Dionysus floor of a Roman house at Sepphoris</p><p class="by">${SIGN_CREDIT[f]}</p><button class="btn">Close</button>`; big.showModal(); };
@@ -171,7 +171,7 @@
     const ring = (r, c) => el("circle", {r, class:c}, g);
     ring(R + 14, "dome"); ring(R + 5, "rimline"); rim(R + 14, out, u);
     /* the twelve signs, behind the stars */
-    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z, f === "aquarius" ? "Gedi, the kid · Tevet, and Deli, the bucket · Shevat" : `${sign} · ${moon}`); });
+    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z, `${sign} · ${moon}`); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */
