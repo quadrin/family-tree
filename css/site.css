@@ -318,7 +318,7 @@ svg.star{width:16px;height:16px;stroke:none}
 
 /* star atlas: the engraved rim and the line to one person */
 .brass{pointer-events:none}.brass :is(circle,path){fill:none;stroke:#d8c99a}.brass .band0{fill:#0f1d3c;stroke:none}.brass .stud{fill:#d8c99a;stroke:none}
-.brass text{font-family:var(--heb);fill:#e9dcb0;text-anchor:middle;dominant-baseline:central}
+.brass .letter{fill:#e9dcb0;stroke:none}.brass .word{stroke:transparent;pointer-events:stroke}
 .cell,.fig.sign{transition:opacity .3s}.web.on{stroke-width:4;opacity:1;stroke-dasharray:none}
 #tree.trace .cell:not(.on){opacity:.2}#tree.trace .web:not(.on){opacity:.1}#tree.trace .fig.sign{opacity:.22}#tree[data-kind=sky] .cell.on text{font-weight:500}
 body[data-view=tree][data-chart=sky] #tip{background:#0f1d3c;border:1px solid #d8c99a;color:#f4ecd0;border-radius:12px;padding:11px 16px;max-width:320px}
