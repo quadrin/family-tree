@@ -113,8 +113,8 @@
   const chance = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1540483477); return ((h ^ h >>> 15) >>> 0) / 4294967296; };
 
   /* star atlas: the generation is the distance from the centre, the evidence is the size of the star */
-  /* The twelve signs and their Hebrew months, as on synagogue floors and ceilings. They mark the year. They say nothing about a person. */
-  const SIGNS = [["aries","טלה","ניסן","Taleh, the ram","Nisan"],["taurus","שור","אייר","Shor, the bull","Iyar"],["gemini","תאומים","סיון","Te’omim, the twins","Sivan"],["cancer","סרטן","תמוז","Sartan, the crab","Tammuz"],["leo","אריה","אב","Aryeh, the lion","Av"],["virgo","בתולה","אלול","Betulah, the maiden","Elul"],["libra","מאזנים","תשרי","Moznayim, the scales","Tishri"],["scorpius","עקרב","חשון","Akrav, the scorpion","Cheshvan"],["sagittarius","קשת","כסלו","Keshet, the bow","Kislev"],["capricornus","גדי","טבת","Gedi, the kid","Tevet"],["aquarius","דלי","שבט","Deli, the bucket","Shevat"],["pisces","דגים","אדר","Dagim, the fish","Adar"]];
+  /* The twelve tribes and their Hebrew months. The order is the order of the camp in Numbers 2: the first camp has Nisan. They mark the year. They say nothing about a person. */
+  const SIGNS = [["judah","יהודה","ניסן","Judah, the lion","Nisan"],["issachar","יששכר","אייר","Issachar, the bearer","Iyar"],["zebulun","זבולן","סיון","Zebulun, the ship","Sivan"],["reuben","ראובן","תמוז","Reuben, the mandrakes","Tammuz"],["simeon","שמעון","אב","Simeon, the gate of Shechem","Av"],["gad","גד","אלול","Gad, the pyramids","Elul"],["ephraim","אפרים","תשרי","Ephraim, the ox","Tishri"],["manasseh","מנשה","חשון","Manasseh, the wild ox","Cheshvan"],["benjamin","בנימין","כסלו","Benjamin, the wolf","Kislev"],["dan","דן","טבת","Dan, the snake","Tevet"],["asher","אשר","שבט","Asher, the tree","Shevat"],["naphtali","נפתלי","אדר","Naphtali, the deer","Adar"]];
   /* Nobody is in the centre. Every line of the family has its own part of the ring, and the lines meet where families married.
      The places come from a small, fixed simulation: linked people pull together, all people push apart, the middle stays open. */
   const ORDER = ["khar","vor","self","gold","gal","iasiM","war","mie"], seats = {};
@@ -140,24 +140,24 @@
     for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R);
     return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
   }
-  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky, so no two touch. The last number turns a figure, in degrees. */
-  const SPOT = {aries:[-.2,-.75,.36], taurus:[.19,-.76,.34], gemini:[.575,-.525,.34], cancer:[.75,-.2,.34], leo:[.76,.18,.34], virgo:[.55,.575,.4,-38], libra:[.2,.75,.34,-17], scorpius:[-.2,.75,.36], sagittarius:[-.55,.55,.4], capricornus:[-.75,.2,.36], aquarius:[-.75,-.2,.36], pisces:[-.55,-.55,.37]};
+  /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky. */
+  const SPOT = {judah:[-0.198,-0.739,.35], issachar:[0.198,-0.739,.33], zebulun:[0.541,-0.541,.33], reuben:[0.739,-0.198,.31], simeon:[0.739,0.198,.31], gad:[0.541,0.541,.33], ephraim:[0.198,0.739,.23], manasseh:[-0.198,0.739,.27], benjamin:[-0.541,0.541,.32], dan:[-0.739,0.198,.32], asher:[-0.739,-0.198,.33], naphtali:[-0.541,-0.541,.35]};
   /* the Mona Lisa of the Galilee, large, with its name and where it comes from */
   const big = document.body.appendChild(document.createElement("dialog")); big.id = "figure"; big.addEventListener("click", () => big.close());
   const figure = (f, name) => { big.innerHTML = `<img src="${SIGN_ART.stone[f]}" alt=""><h2>${name}</h2><p>From the Dionysus floor of a Roman house at Sepphoris</p><p class="by">${SIGN_CREDIT[f]}</p><button class="btn">Close</button>`; big.showModal(); };
-  /* The twelve signs are only a picture behind the stars: a click on one does nothing. */
-  const placed = (f, x, y, z, name, turn) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(turn && {transform:`rotate(${turn} ${x} ${y})`}), ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
+  /* The twelve emblems are only a picture behind the stars: a click on one does nothing. */
+  const placed = (f, x, y, z, name) => { const opens = f === "mona", e = el("image", {href:SIGN_ART.tone[f], x:x - z / 2, y:y - z / 2, width:z, height:z, class:opens ? "fig" : "fig sign", ...(opens && {tabindex:0, role:"button", "aria-label":name + ", see it larger"})}, g); e.innerHTML = `<title>${name}</title>`; if (!opens) return;
     e.addEventListener("click", () => pz.moved || figure(f, name)); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); figure(f, name); } }); };
-  /* the rim: each sign and its Hebrew month in Rashi script, between two thin lines */
+  /* the rim: each tribe and its Hebrew month in Rashi script, between two thin lines */
   function rim(r0, r1, u){
     const e = el("g", {class:"brass", "aria-hidden":true}, g), at = (r, a) => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`, disc = r => `M${r} 0A${r} ${r} 0 1 1 ${-r} 0A${r} ${r} 0 1 1 ${r} 0Z`, mid = (r0 + r1) / 2;
     el("path", {d:disc(r1) + disc(r0), class:"band0", "fill-rule":"evenodd"}, e);
     for (const r of [r1 - 6 * u, r0 + 6 * u]) el("circle", {r, "stroke-width":1.2 * u}, e);
-    SIGNS.forEach(([, name, month, sign, moon], i) => {
+    SIGNS.forEach(([, name, month, tribe, moon], i) => {
       /* The letters follow the curve. In the lower half they face the other way, so that no word is upside down. */
       const deg = i * 30 - 105, a = deg * RAD, b = (deg - 15) * RAD, low = Math.sin(a) > 0, s = 36 * u / 1000, word = [...[...name].map(c => [...RASHI[c], "letter"]), [420], ...[...month].map(c => [...RASHI[c], "letter month"])], long = word.reduce((n, [w]) => n + w * s, 0), side = low ? 1 : -1; let go = -long / 2;
       for (const [w, d, c] of word) { const q = a + side * (go + w * s / 2) / mid; go += w * s; if (d) el("path", {d, class:c, transform:`translate(${at(mid, q)}) rotate(${(q / RAD + (low ? 270 : 90)).toFixed(2)}) scale(${s.toFixed(5)}) translate(${-w / 2} 330)`}, e); }
-      el("path", {d:`M${at(mid, a - long / 2 / mid)}A${mid} ${mid} 0 0 1 ${at(mid, a + long / 2 / mid)}`, class:"word", "stroke-width":36 * u}, e).innerHTML = `<title>${sign} · ${moon}</title>`;
+      el("path", {d:`M${at(mid, a - long / 2 / mid)}A${mid} ${mid} 0 0 1 ${at(mid, a + long / 2 / mid)}`, class:"word", "stroke-width":36 * u}, e).innerHTML = `<title>${tribe} · ${moon}</title>`;
       el("circle", {cx:Math.cos(b) * mid, cy:Math.sin(b) * mid, r:4 * u, class:"stud"}, e);
     });
   }
@@ -170,8 +170,8 @@
     const where = settle(every, links, R, hole); for (const n of every) [n.x, n.y] = where[n.id];
     const ring = (r, c) => el("circle", {r, class:c}, g);
     ring(R + 14, "dome"); ring(R + 5, "rimline"); rim(R + 14, out, u);
-    /* the twelve signs, behind the stars */
-    SIGNS.forEach(([f, , , sign, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z * 1.064, `${sign} · ${moon}`, SPOT[f][3]); });
+    /* the emblems of the twelve tribes, behind the stars */
+    SIGNS.forEach(([f, , , tribe, moon]) => { if (!SPOT[f]) return; const [x, y, z] = SPOT[f].map(v => v * R); placed(f, x, y, z, `${tribe} · ${moon}`); });
     for (let i = 1; i < 5; i++) ring(hole + (R - hole) * i / 5, "grid"); ring(hole, "grid");
     for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, [x0, y0] = at(hole, a), [x, y] = at(R + 5, a); el("path", {d:`M${x0} ${y0}L${x} ${y}`, class:"spoke"}, g); }
     /* her own place, outside the wheel */
@@ -342,7 +342,7 @@
     if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; }   /* start close enough to read */
     (glide ? pz.go : pz.set)(k, x, y);
   }
-  FT.skyNotes = () => S.kind === "sky" ? "The twelve signs mark the year. They are not anyone’s birth sign. The ring names each sign and its Hebrew month in Rashi script. Clockwise from the top: " + SIGNS.map(([, , , sign, moon]) => `${sign} (${moon})`).join("; ") + ". " + SIGN_SOURCE : "";
+  FT.skyNotes = () => S.kind === "sky" ? "The emblems of the twelve tribes of Israel mark the year. They say nothing about the tribe of any person here. The ring names each tribe and its Hebrew month in Rashi script. The order is the order of the camp in the Book of Numbers, chapter 2. To give each tribe a month in this order is one tradition; there are others. Ten drawings have the tribe name that the artist gave them. The other two are changed to agree with the banners in the Midrash (Bamidbar Rabbah 2:7): Ephraim has the ox, and Manasseh has the wild ox, which the artist drew as a unicorn. The artist had them the other way round. Two drawings do not agree with the Midrash: there, Issachar has the sun and moon, and Gad has a military camp. The artist also drew Levi, who is not in this ring. Clockwise from the top: " + SIGNS.map(([, , , tribe, moon]) => `${tribe} (${moon})`).join("; ") + ". " + SIGN_SOURCE : "";
   function render(keep){
     stand(); deep = null; g.innerHTML = ""; cells = {}; lines = {}; bonds = {}; over = null; svg.dataset.kind = document.body.dataset.chart = S.kind;
     const defs = el("defs", {}, g);
