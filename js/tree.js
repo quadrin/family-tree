@@ -342,7 +342,7 @@
     if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; }   /* start close enough to read */
     (glide ? pz.go : pz.set)(k, x, y);
   }
-  FT.skyNotes = () => S.kind === "sky" ? "The emblems of the twelve tribes of Israel mark the year. They say nothing about the tribe of any person here. The ring names each tribe and its Hebrew month in Rashi script. The order is the order of the camp in the Book of Numbers, chapter 2. Clockwise from the top: " + SIGNS.map(([, , , tribe, moon]) => `${tribe} (${moon})`).join("; ") + ". " + SIGN_SOURCE : "";
+  FT.skyNotes = () => S.kind === "sky" ? "The emblems of the twelve tribes of Israel mark the year. They say nothing about the tribe of any person here. The ring names each tribe and its Hebrew month in Rashi script. The order is the order of the camp in the Book of Numbers, chapter 2. To give each tribe a month in this order is one tradition; there are others. Each drawing has the tribe name that the artist gave it. Eight agree with the banners in the Midrash (Bamidbar Rabbah 2:7). Four do not: there, Issachar has the sun and moon, Gad has a military camp, Ephraim has an ox and Manasseh has a wild ox. The artist also drew Levi, who is not in this ring. Clockwise from the top: " + SIGNS.map(([, , , tribe, moon]) => `${tribe} (${moon})`).join("; ") + ". " + SIGN_SOURCE : "";
   function render(keep){
     stand(); deep = null; g.innerHTML = ""; cells = {}; lines = {}; bonds = {}; over = null; svg.dataset.kind = document.body.dataset.chart = S.kind;
     const defs = el("defs", {}, g);
