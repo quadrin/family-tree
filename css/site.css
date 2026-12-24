@@ -305,7 +305,7 @@ body[data-view=tree]:is([data-chart=sky],[data-chart=cut]) #bar button{color:#f4
 .fig{opacity:.3}
 #figure .by{font-size:13px;line-height:1.45;color:#b9c2d8}#figure a{color:inherit}
 
-.fig.sign{opacity:.6;cursor:inherit}
+.fig.sign{opacity:.34;cursor:inherit}
 
 /* ---- the same night on other pages: the person panel, Artifacts and Timeline ---- */
 #panel,#v-artifacts,#v-timeline,body:is([data-view=artifacts],[data-view=timeline]) #topSeg{--bg:#0c1730;--card:#14264a;--cream:#0f1d3c;--ink:#f4ecd0;--ink2:#b9c2d8;--ink3:#9aa6c4;--line:#d8c99a33;--on:#f4ecd0;--teal:#d8c99a;--sh:0 0 0 1px #d8c99a44;color:var(--ink);color-scheme:dark}
@@ -321,7 +321,7 @@ svg.star{width:16px;height:16px;stroke:none}
 .brass{pointer-events:none}.brass circle{fill:none;stroke:var(--rule)}.brass .band0{fill:var(--band)}.brass .stud{fill:var(--rule);stroke:none}
 .brass .letter{fill:var(--ink)}.brass .month{opacity:.72}.brass .word{fill:none;stroke:transparent;pointer-events:stroke}
 .cell,.fig.sign{transition:opacity .3s}.web.on{stroke-width:4;opacity:1;stroke-dasharray:none}
-#tree.trace .cell:not(.on){opacity:.2}#tree.trace .web:not(.on){opacity:.1}#tree.trace .fig.sign{opacity:.22}#tree[data-kind=sky] .cell.on text{font-weight:500}
+#tree.trace .cell:not(.on){opacity:.2}#tree.trace .web:not(.on){opacity:.1}#tree.trace .fig.sign{opacity:.16}#tree[data-kind=sky] .cell.on text{font-weight:500}
 body[data-view=tree][data-chart=sky] #tip{background:#0f1d3c;border:1px solid #d8c99a;color:#f4ecd0;border-radius:12px;padding:11px 16px;max-width:320px}
 body[data-view=tree][data-chart=sky] #tip b{display:block;font:500 20px/1.2 var(--serif)}body[data-view=tree][data-chart=sky] #tip small{display:block;margin:3px 0 0;font-size:13.5px;line-height:1.35;opacity:1;color:#c3cde4}#tip small:empty{display:none!important}
 
@@ -358,6 +358,6 @@ body[data-view=tree][data-chart=sky] #tip b{display:block;font:500 20px/1.2 var(
 body.walking[data-view=tree] #walk{display:flex;animation:rise .4s .9s both}#walk button{min-height:38px;padding:0 15px;border-radius:19px;background:#f4ecd0;color:#0c1730}
 .tube{opacity:0;pointer-events:none}.hoop{fill:#1a2f5c;fill-opacity:.2;stroke:#d8c99a;stroke-opacity:.5;stroke-width:1}.depth{fill:#f4ecd0;font-family:var(--serif);text-anchor:middle}
 .dome,.band0{transition:fill-opacity .9s}.hers{transition:opacity .5s}#tree[data-kind=sky] .cell text{transition:opacity .35s,transform .35s}#tree.swing :is(.cell text,.depth){opacity:0!important;transition:opacity .18s}.depth{transition:opacity .35s}
-#tree.walk .dome{fill-opacity:.6}#tree.walk .hers{opacity:0;pointer-events:none}#tree.walk .fig.sign{opacity:.4;transition:opacity .5s}#tree.walk.trace .fig.sign{opacity:.14}
+#tree.walk .dome{fill-opacity:.6}#tree.walk .hers{opacity:0;pointer-events:none}#tree.walk .fig.sign{opacity:.3;transition:opacity .5s}#tree.walk.trace .fig.sign{opacity:.14}
 #tree.walk .cell.mute text{opacity:0}#tree.walk .cell.mute:is(.on,.sel,:hover,:focus-visible) text{opacity:1}
 @media (prefers-reduced-motion:reduce){body.walking[data-view=tree] #walk{animation:none}.dome,.band0,.hers,.depth,#tree .fig.sign,#tree[data-kind=sky] .cell text,#tree.swing :is(.cell text,.depth){transition:none!important}}
