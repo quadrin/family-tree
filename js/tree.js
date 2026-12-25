@@ -167,7 +167,7 @@
   /* the extended family of the people on the chart: follow the links from person to person, within the evidence and the generations */
   function wider(from){
     if (!S.ext) return []; const seen = new Set(from.map(n => n.id)), go = [...seen], out = [];
-    while (go.length) { const i = go.shift(), p = P[i]; for (const k of [...(KIDS[i] || []), p.f, p.m, ...(WED[i] || []), ...(SIB[i] || [])]) if (k && EXT.has(k) && !seen.has(k) && shown(k) && GEN[k] <= gens()) { seen.add(k); go.push(k); out.push({id:k, d:Math.max(0, GEN[k] - GEN[S.root]), kids:[]}); } }
+    while (go.length) { const i = go.shift(), p = P[i]; for (const k of [...(KIDS[i] || []), p.f, p.m, ...(WED[i] || []), ...(SIB[i] || []), ...(GRAND[i] || [])]) if (k && EXT.has(k) && !seen.has(k) && shown(k) && GEN[k] <= gens()) { seen.add(k); go.push(k); out.push({id:k, d:Math.max(0, GEN[k] - GEN[S.root]), kids:[]}); } }
     return out;
   }
   function sky(tree){
@@ -181,7 +181,7 @@
         const p = P[n.id], viaMother = p.m && (STEP[n.id] === p.m || (EXT.has(p.m) && (WED[p.f] || []).length > 1));
         const [a, b] = viaMother ? [p.m, p.f] : [p.f, p.m];
         tie(n, at.get(a) || at.get(b));
-        if (p.sibOf) tie(n, at.get(p.sibOf));
+        if (p.sibOf) tie(n, at.get(p.sibOf)); if (p.gp) tie(n, at.get(p.gp));
         for (const w of WED[n.id] || []) wed(n.id, w);
       }
     }
