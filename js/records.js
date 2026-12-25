@@ -77,6 +77,7 @@ FT.EVENTS = [
  {y:1858,d:"1858",p:"przemysl",t:"Salamon Rang is born",x:"His parents’ civil marriage makes him legitimate.",w:["israel","chane"],a:"b1858"},
  {y:1862,d:"13 March 1862",p:"miedzyrzec",t:"Josel Hersz Rozenbaum marries Gitla Bibergał",x:"The marriage joins the tanner’s family to the Bibergałs.",w:["josel","gitla"],a:"m1862",s:1},
  {y:1862,d:"8 May 1862",p:"griva",t:"Elka Kirkilevich is born",w:["elka","mikhelK","pesse"]},
+ {y:1863,d:"20 November 1863 (old style)",p:"iasi",t:"Benjamin Vogel marries Frieda",x:"The entry is known only from an index. It calls the couple Smil Biniumin, 24, a tinsmith, and Freida, 17. It names their fathers, Leib and Smil. Smil was already dead.",w:["benj","frieda","leibV","smilF"],g:"prob"},
  {y:1865,d:"1865",p:"miedzyrzec",t:"Chaja Hindla Kandel dies",w:["chajah"]},
  {y:1866,d:"1866",p:"miedzyrzec",t:"Icek Lejzor Rozenbaum dies",x:"The act is on microfilm and has not been read.",w:["icek"]},
  {y:1869,d:"June 1869",p:"iasi",t:"William Goldenberg is born in Iași",x:"The 1892 birth certificate of his first child names the city.",w:["williamg","ussia","nettie"]},
