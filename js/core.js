@@ -16,18 +16,47 @@ const childOf = {}, GEN = {root:0};
 const KIN = {sibs:P.root.sibs || [], half:P.root.half || [], wife:P.pf.wife, husband:P.pm.husband};
 for (const b of [...KIN.sibs, ...KIN.half]) GEN[b] = 0;
 for (const i of [KIN.wife, KIN.husband]) if (i) GEN[i] = 1;
-for (const i in P) if (P[i].by) GEN[i] = GEN[P[i].by];
-const lineage = id => { const out = []; for (let c = id; c; c = childOf[c]) out.unshift(c); return out; };
-const spouse = id => { const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
+/* the extended family: everyone else. KIDS and WED read the links of people.js and relatives.js in both directions. */
+const EXT = new Set(Object.keys(P).filter(i => !(i in GEN))), KIDS = {}, WED = {}, SIB = {}, STEP = {};
+{
+  const put = (o, a, b) => { const l = o[a] ??= []; l.includes(b) || l.push(b); };
+  for (const i in P) { const p = P[i]; for (const k of ["f", "m"]) if (p[k]) put(KIDS, p[k], i); if (p.f && p.m) { put(WED, p.f, p.m); put(WED, p.m, p.f); } for (const s of p.sp || []) { put(WED, i, s); put(WED, s, i); } if (p.sibOf) { put(SIB, i, p.sibOf); put(SIB, p.sibOf, i); } }
+  /* STEP: the next person on the way back to an ancestor. A generation is counted from Alex, as it is for the ancestors. */
+  const go = Object.keys(childOf);
+  while (go.length) { const i = go.shift(), p = P[i]; for (const [l, d] of [[KIDS[i], -1], [[p.f, p.m], 1], [WED[i], 0], [SIB[i], 0]]) for (const k of l || []) if (k && EXT.has(k) && !(k in STEP)) { STEP[k] = i; GEN[k] = GEN[i] + d; go.push(k); } }
+}
+const lineage = id => { const out = []; for (let c = id; c; c = STEP[c] || childOf[c]) out.unshift(c); return out; };
+const spouse = id => { if (EXT.has(id)) return WED[id]?.[0]; const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
+const child = id => EXT.has(id) ? KIDS[id]?.[0] : childOf[id];
+const ORD = ["", "", "2nd ", "3rd ", "4th ", "5th ", "6th ", "7th ", "8th "], up1 = s => s[0].toUpperCase() + s.slice(1);
+const great = (n, base) => n < 1 ? base : n === 1 ? "great-" + base : ORD[n] + "great-" + base;
+/* the nearest ancestor that this person descends from: g generations above Alex, k above the person */
+function meets(id, k = 1){
+  const p = P[id]; let best = null; if (P[p.sibOf] && !EXT.has(p.sibOf)) return {g:GEN[p.sibOf] + 1, k};
+  for (const [a, other] of [[p.f, p.m], [p.m, p.f]]) { if (!a) continue; const m = childOf[a] ? {g:GEN[a], k, half:!!other && EXT.has(other)} : EXT.has(a) ? meets(a, k + 1) : null; if (m && (!best || m.k < best.k)) best = m; }
+  return best;
+}
+function relative(id){
+  const p = P[id], sex = (f, m) => p.s === "F" ? f : m, m = meets(id);
+  if (m) {
+    const {g, k, half} = m, far = Math.abs(g - k), deg = Math.min(g, k) - 1;
+    const t = k === 1 ? great(g - 2, sex("aunt", "uncle")) : ["", "first", "second", "third", "fourth", "fifth", "sixth"][deg] + " cousin" + (far ? ["", " once", " twice"][far] || ` ${far} times` : "") + (far ? " removed" : "");
+    return up1((half ? "half " : "") + t);
+  }
+  const mate = (WED[id] || []).find(i => !EXT.has(i) || meets(i)); if (mate) return sex("Wife", "Husband") + " of " + P[mate].n;
+  /* a line that joins by marriage: count up from the person who married in */
+  const root = lineage(id).find(i => EXT.has(i) && !meets(i)), above = (x, n) => x === id ? n : [P[x].f, P[x].m].reduce((r, y) => r || (y ? above(y, n + 1) : 0), 0), n = root ? above(root, 0) : 0;
+  if (n) return up1(n === 1 ? sex("mother", "father") : great(n - 2, sex("grandmother", "grandfather"))) + " of " + P[root].n;
+  const r = P[root] || {}; if (r.f && p.f === r.f || r.m && p.m === r.m) return sex("Sister", "Brother") + " of " + r.n;
+  const i = STEP[id]; return (p.f === i || p.m === i ? sex("Daughter", "Son") : (WED[id] || []).includes(i) ? sex("Wife", "Husband") : "Relative") + " of " + P[i].n;
+}
 const initials = p => p.n.split(/\s+/).filter(w => /^\p{Lu}/u.test(w)).map(w => w[0]).filter((_, i, a) => i === 0 || i === a.length - 1).join("");
 function relation(id){
-  if (P[id].rel && GEN[id]) return P[id].rel;
+  if (P[id].rel && (GEN[id] || EXT.has(id))) return P[id].rel;
+  if (EXT.has(id)) return relative(id);
   if (!GEN[id]) return `Child of ${P[P[id].f].n} and ${P[P[id].m].n}`;
   const g = GEN[id];
-  const base = (g > 1 ? "grand" : "") + (P[id].s === "F" ? "mother" : "father"), n = g - 2;
-  if (n < 1) return base[0].toUpperCase() + base.slice(1);
-  const ord = ["", "", "2nd ", "3rd ", "4th ", "5th ", "6th ", "7th "][n];
-  return n === 1 ? "Great-" + base : ord + "great-" + base;
+  return up1(great(g - 2, (g > 1 ? "grand" : "") + (P[id].s === "F" ? "mother" : "father")));
 }
 const QUARTER = {self:"#e3e2d6", tan:"#e5dac2", green:"#c8d8c3", blue:"#c4d6e3", pink:"#ebcfcb"};
 const tint = p => QUARTER[LINES[p.line].q];
@@ -39,7 +68,7 @@ function star(x, y, r){ let d = ""; for (let i = 0; i < 16; i++) { const q = i %
 const starIcon = (colour, r = 11) => `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="${star(12, 12, r)}" fill="${colour}"/></svg>`;
 /* the top of a person's panel: the portrait in a gold ring, with parents, child and partner as stars */
 function plate(id){
-  const p = P[id], sp = P[spouse(id)], apart = p.wife || p.husband || sp?.wife || sp?.husband, near = [[p.f, 17, 20, "Father"], [p.m, 83, 20, "Mother"], [childOf[id], 17, 74, "Child"], [spouse(id), 83, 74, apart ? "Other parent" : "Partner"]].filter(([i]) => i && P[i]);
+  const p = P[id], sp = P[spouse(id)], apart = p.wife || p.husband || sp?.wife || sp?.husband, near = [[p.f, 17, 20, "Father"], [p.m, 83, 20, "Mother"], [child(id), 17, 74, "Child"], [spouse(id), 83, 74, apart ? "Other parent" : "Partner"]].filter(([i]) => i && P[i]);
   return `<div class="plate${near.length ? "" : " alone"}">${near.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${near.map(([i, x, y]) => `<path d="M50 50L${x} ${y}" stroke="${skyColour(i)}"${STATUS[P[i].st].lv > 1 || STATUS[p.st].lv > 1 ? ' stroke-dasharray="3 5"' : ""}/>`).join("")}</svg>` : ""}
     ${avatar(p, p.photo ? "big photo" : "big")}
     ${near.map(([i, x, y, how]) => `<button data-person="${i}" style="left:${x}%;top:${y}%"><b>${esc(P[i].n.split(" ")[0])}</b>${starIcon(skyColour(i), MAG[P[i].st])}<small>${how}</small></button>`).join("")}</div>${p.photo ? `<p class="pcred">Photo: ${esc(p.pc)}</p>` : ""}`;
@@ -128,7 +157,7 @@ function personHTML(id, tab){
       ${p.more ? `<h3>${p.more.length > 1 ? "Photos" : "Photo"}</h3><div class="photos">${p.more.map(([src, t]) => `<figure><img src="${src}" alt="${esc(p.n)}. ${esc(t)}"><figcaption>${esc(t)}</figcaption></figure>`).join("")}</div><p class="pcred">${p.more.length > 1 ? "Photos" : "Photo"}: ${esc(p.pc)}</p>` : ""}
       ${scans.length ? `<h3>Artifacts · ${scans.length}</h3><div class="strip">${scans.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}</button>`).join("")}</div>` : ""}
       ${evs.length ? `<h3>Life events</h3>${evs.map(e => eventHTML(e, id)).join("")}` : ""}`,
-    family: () => familyHTML(id) + (p.fam ? `<h3>Others in the records</h3><p>${esc(p.fam)}</p>` : "") + (p.by ? "" : `<h3>Line of descent</h3>${lineage(id).reverse().slice(1).map(x => personRow(x)).join("")}`),
+    family: () => familyHTML(id) + (p.fam ? `<h3>Others in the records</h3><p>${esc(p.fam)}</p>` : "") + (`<h3>${EXT.has(id) ? "The way back to " + esc(P.root.n.split(" ")[0]) : "Line of descent"}</h3>${lineage(id).reverse().slice(1).map(x => personRow(x)).join("")}`),
     sources: () => (p.rec ? `<ul class="recs">${p.rec.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : `<p>No record of this person’s own has been found. The name comes from a relative’s record.</p>`)
       + (scans.length ? `<h3>Scans</h3>${scans.map(a => `<button class="doc-l" data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}, ${a.y}</button>`).join("<br>")}` : ""),
     next: () => `<h3 style="margin-top:0">What would take this line further</h3><p class="story">${esc(line.next)}</p>`
@@ -136,12 +165,23 @@ function personHTML(id, tab){
   return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}
     <p class="meta">${esc([relation(id), p.yr].filter(Boolean).join(" · "))}</p>
     ${p.heb ? `<p class="heb" lang="he" dir="auto">${esc(p.heb)}</p>` : ""}${p.ht ? `<p class="meta">${esc(p.ht)}</p>` : ""}
-    <div class="acts"><button class="btn" data-show="${p.by || id}">${p.by ? `Show ${esc(P[p.by].n.split(" ")[0])} in tree` : "Show in tree"}</button>${p.f || p.m ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div></div>
-    <div class="ptabs" role="tablist">${[["story","Story"],["family","Family"],["sources","Sources"],["next","Next step"]].slice(0, p.by ? 3 : 4).map(([k, l]) => `<button role="tab" data-ptab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
+    <div class="acts"><button class="btn" data-show="${id}">Show in tree</button>${!EXT.has(id) && (p.f || p.m) ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div></div>
+    <div class="ptabs" role="tablist">${[["story","Story"],["family","Family"],["sources","Sources"],["next","Next step"]].slice(0, EXT.has(id) ? 3 : 4).map(([k, l]) => `<button role="tab" data-ptab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
     <div role="tabpanel">${body[tab]()}</div>`;
 }
+const elder = (a, b) => (+(/\d{4}/.exec(P[a].yr) || 9999)) - (+(/\d{4}/.exec(P[b].yr) || 9999));   /* the oldest first; a living person has no year */
+/* brothers, sisters, children and other marriages from the extended family */
+function moreFamily(id){
+  const p = P[id], mine = EXT.has(id), far = l => (l || []).filter(i => i !== id && (mine || EXT.has(i))).sort(elder), sibs = far([...new Set([...(KIDS[p.f] || []), ...(KIDS[p.m] || []), ...(SIB[id] || [])])]);
+  const row = (i, how, weak) => personRow(i, [up1(how), weak.lv ? weak.label.toLowerCase() : "", P[i].yr].filter(Boolean).join(" · ")), 
+    /* a grade is for the link to the tree, so a row shows it only for that link */
+    born = i => !STEP[i] || SIB[i] || [P[i].f, P[i].m].includes(STEP[i]), grade = i => born(i) ? STATUS[P[i].st] : STATUS.doc, weaker = i => grade(i).lv > grade(id).lv || !mine ? grade(i) : grade(id);
+  return [...far(WED[id]).map(w => row(w, "married, or the other parent", STEP[w] === id ? STATUS[P[w].st] : STEP[id] === w ? STATUS[p.st] : STATUS.doc)),
+    ...sibs.map(b => { const q = P[b], half = p.f && q.f && p.f !== q.f || p.m && q.m && p.m !== q.m; return row(b, (half ? "half-" : "") + (q.s === "F" ? "sister" : "brother"), weaker(b)); }),
+    ...far(KIDS[id]).map(c => row(c, P[c].s === "F" ? "daughter" : "son", grade(c)))];
+}
 function familyHTML(id){
-  const p = P[id], sp = spouse(id), out = [];
+  const p = P[id], sp = EXT.has(id) ? null : spouse(id), out = [];
   if (p.f) out.push(personRow(p.f, "Father" + (P[p.f].st === "doc" || P[p.f].living ? "" : " · " + STATUS[P[p.f].st].label.toLowerCase())));
   if (p.m) out.push(personRow(p.m, "Mother" + (P[p.m].st === "doc" || P[p.m].living ? "" : " · " + STATUS[P[p.m].st].label.toLowerCase())));
   if (sp) out.push(personRow(sp, p.wife || p.husband || P[sp].wife || P[sp].husband ? "The other parent" : "Married, or the other parent"));
@@ -155,9 +195,12 @@ function familyHTML(id){
   if (id === "pf" || id === wife) for (const b of half) out.push(personRow(b, "Child in this tree"));
   if (full.includes(id)) { for (const b of full) if (b !== id) out.push(personRow(b, P[b].s === "F" ? "Sister" : "Brother")); for (const b of half) out.push(personRow(b, "Half-sibling")); }
   if (inHalf) { for (const b of half) if (b !== id) out.push(personRow(b, "Sibling")); for (const b of full) out.push(personRow(b, P[b].s === "F" ? "Half-sister" : "Half-brother")); }
-  if (p.kin && !p.by) out.push(`<h3>Other relatives</h3>`);
-  for (const [k, how] of p.kin || []) out.push(personRow(k, [how, P[k].yr].join(" · ")));
-  return out.join("") + (p.f || p.m || p.living || p.by ? "" : `<p class="meta">Parents not known yet.</p>`);
+  if (EXT.has(id)) out.push(...moreFamily(id));
+  else {
+    const more = moreFamily(id); if (more.length || p.kin) out.push(`<h3>${more.length ? "Extended family" : "Other relatives"}</h3>`, ...more);
+    for (const [k, how] of p.kin || []) if (![...(KIDS[p.f] || []), ...(KIDS[p.m] || [])].includes(k)) out.push(personRow(k, [how, P[k].yr].join(" · ")));
+  }
+  return out.join("") + (p.f || p.m || p.living || EXT.has(id) ? "" : `<p class="meta">Parents not known yet.</p>`);
 }
 function openPerson(id, tab = "story"){ openPanel(personHTML(id, tab), "person-" + id); FT.markSelected(id); }
 
@@ -180,7 +223,7 @@ const palette = $("#palette"), q = $("#q"), hits = $("#hits"); let at = 0;
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l").replace(/Ł/g, "L").toLowerCase();
 function search(){
   const v = norm(q.value.trim()), ok = s => norm(s).includes(v);
-  const people = Object.keys(P).filter(i => ok(P[i].n + " " + (P[i].v || ""))).sort((a, b) => GEN[a] - GEN[b]).slice(0, v ? 8 : 6);
+  const people = Object.keys(P).filter(i => ok(P[i].n + " " + (P[i].v || ""))).sort((a, b) => EXT.has(a) - EXT.has(b) || GEN[a] - GEN[b]).slice(0, v ? 8 : 6);
   const places = v ? Object.keys(PLACES).filter(i => ok(PLACES[i].n + " " + PLACES[i].r)).slice(0, 4) : [];
   const scans = v ? ARTIFACTS.filter(a => ok(a.t + " " + a.k + " " + a.y)).slice(0, 5) : [];
   hits.innerHTML = [...people.map(i => personRow(i)),
@@ -212,6 +255,7 @@ function guide(){
     ${["doc","prob","poss","hyp"].map(s => `<div class="grade" style="background:none;padding:6px 0;margin:0"><i class="sw ${s}"></i><span><b>${STATUS[s].label}</b>${STATUS[s].desc}</span></div>`).join("")}
     <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
     <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
+    <h3>Extended family</h3><p>The site opens with ancestors only. The button with two people, at the top left, adds brothers, sisters, cousins, the people they married, and the families of those people. Their stars and names are paler. Each one stands on the same evidence grades. Cousins and others who are living, or may be living, have a name only.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Point at a star to light the line from that person to ${esc(P.root.n.split(" ")[0])}. On a phone, select the person and then “Show in tree”. Select a person to read about them. “Start the chart here” draws only that person and their ancestors.</p>
     <h3>Walk around the side</h3><p>On the star atlas, the third button at the top left turns the sky. The atlas is flat only from the front: from the side, each generation is further back. Drag, or use the arrow keys, to turn it. “Back to the front” or Escape returns you to the flat atlas.</p>
     ${FT.skyNotes?.() ? `<h3>The twelve tribes</h3><p>${FT.skyNotes()}</p>` : ""}

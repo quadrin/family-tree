@@ -354,6 +354,10 @@ body[data-view=tree][data-chart=sky] #tip b{display:block;font:500 20px/1.2 var(
 
 /* star atlas: walk around the side */
 #walkBtn{display:none!important}body[data-view=tree][data-chart=sky] #walkBtn{display:grid!important}
+#kinBtn{display:none!important}body[data-view=tree][data-chart=sky] #kinBtn{display:grid!important}#bar #kinBtn[aria-pressed=true]{background:#f4ecd0;color:#14264a!important}
+/* the extended family: paler than the ancestors, so that the lines of descent stay clear */
+.web.ext{stroke-width:1.1;opacity:.42}#tree[data-kind=sky] .cell.ext :is(path,.idea){opacity:.72}#tree[data-kind=sky] .cell.ext text{fill:#c9cfd6}#tree[data-kind=sky] .cell.ext:is(:hover,:focus-visible,.sel,.on,.near) :is(path,text){opacity:1;fill-opacity:1}
+.web.ext:is(.on,.lit){stroke-width:4;opacity:1}
 #walk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:14px;padding:5px 6px 5px 18px;border-radius:25px;background:#0f1d3c;border:1px solid #d8c99a55;color:#b9c2d8;font-size:14.5px;white-space:nowrap}
 body.walking[data-view=tree] #walk{display:flex;animation:rise .4s .9s both}#walk button{min-height:38px;padding:0 15px;border-radius:19px;background:#f4ecd0;color:#0c1730}
 .tube{opacity:0;pointer-events:none}.hoop{fill:#1a2f5c;fill-opacity:.2;stroke:#d8c99a;stroke-opacity:.5;stroke-width:1}.depth{fill:#f4ecd0;font-family:var(--serif);text-anchor:middle}
