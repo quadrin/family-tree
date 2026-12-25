@@ -10,13 +10,15 @@ Open `index.html`, or run `python3 -m http.server` in this folder and go to `htt
 
 | File | What it holds |
 |---|---|
-| `js/people.js` | Each person, with parents (`f`, `m`), evidence grade (`st`), dates, notes and records |
+| `js/people.js` | Each person, with parents (`f`, `m`), evidence grade (`st`), birth and death, notes and records |
 | `js/relatives.js` | The extended family: everyone who is not an ancestor. The fields are the same as in `js/people.js` |
 | `js/records.js` | Places, record scans with highlight boxes (percent of the picture), events, the moves on the map (`FT.MOVES`) and summary chapters |
 | `js/bar.js`, `js/night.js` | The menu and search buttons; the night sky |
 | `js/tree.js` | The four charts, and the side view of the star atlas (`at3`, `pose`, `walk`) |
 | `js/signs.js` | The list of pictures in `img/sky/` (the emblems of the twelve tribes and the Mona Lisa of the Galilee) and their credits. Keep the credits: the licenses need them |
 | `img/` | Scans. Each needs a small copy in `img/t/`, named by the record's `id`, as a JPEG. Cover certificate and ID numbers in the picture first, and do not write them in the text |
+
+Birth and death have three fields each: the date (`b`, `d`), the place (`bp`, `dp`) and a short note (`bn`, `dn`), for example “Probable” or “Aged 42”. Leave out a field that is not known. The panel shows them below the name. It never shows a death for a person with `living:1`.
 
 To add a portrait, put the picture in `img/people/` and add `photo:"img/people/name.jpg"` and a credit line, `pc:"…"`, to that person. The credit shows below the portrait. The star atlas shows no portraits: a click on a star opens the panel, where the portrait is in a gold ring with the parents, child and partner as stars. Remove the metadata from the picture first.
 
@@ -28,7 +30,7 @@ To add a relative, give them parents (`f`, `m`), or `sp` (the people they marrie
 
 ## Living people
 
-Living people have a name and a place in the tree, and nothing else. The same rule applies to a person whose fate is not known. The one exception is the portrait of Sergei Vorobyev, which the owner chose to show. Do not add their dates, places, photos or records: the history of a public repository is public too.
+Living people have a name and a place in the tree, and nothing else. The same rule applies to a person whose fate is not known. There are two exceptions, both chosen by the owner: the portrait of Sergei Vorobyev, and the birth details (`b`, `bp`) that the owner gave directly for this site. Do not look up birth details of living people, and do not add their dates, places, photos or records from other sources: the history of a public repository is public too.
 
 ## Credits
 
