@@ -143,13 +143,19 @@ panel.addEventListener("scroll", () => { const h = panel.querySelector(".phead")
 
 const eventHTML = (e, self) => `<div class="ev"><div class="meta">${esc([e.d, e.p && PLACES[e.p].n].filter(Boolean).join(" · "))}${e.g ? `<span class="tag">${STATUS[e.g].label}</span>` : ""}</div><strong>${esc(e.t)}</strong>${e.x ? `<p>${esc(e.x)}</p>` : ""}${e.a ? `<button class="doc-l" data-scan="${e.a}"><img src="${thumb(art(e.a))}" alt="">${esc(art(e.a).k)}</button>` : ""}</div>`;
 
+/* date, place and note of birth and death, each only where known. A living person never has the second one. */
+function vitalsHTML(p){
+  const cell = (t, k) => { const [on, at, more] = [p[k], p[k + "p"], p[k + "n"]]; return on || at || more ? `<div><dt>${t}</dt>${on ? `<dd class="on">${esc(on)}</dd>` : ""}${at ? `<dd>${esc(at)}</dd>` : ""}${more ? `<dd class="more">${esc(more)}</dd>` : ""}</div>` : ""; };
+  const cells = cell("Born", "b") + (p.living ? "" : cell("Died", "d"));
+  return cells && `<dl class="vitals">${cells}</dl>`;
+}
 function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
-  if (p.living) return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>
+  if (p.living) return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>${vitalsHTML(p)}
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button></div></div>
     <h3>Family</h3>${familyHTML(id)}`;
   const scans = ARTIFACTS.filter(a => a.w.includes(id)), evs = EVENTS.filter(e => e.w.includes(id));
-  const facts = [["Born", p.b], ["Died", p.d], ["Lived", p.pl], ["Work", p.occ]].filter(f => f[1]);
+  const facts = [["Lived", p.pl], ["Work", p.occ]].filter(f => f[1]);
   const body = {
     story: () => `<div class="grade">${starIcon("#f4ecd0", MAG[p.st])}<span><b>${st.label}</b>${st.desc}</span></div>
       <p class="story">${esc(p.note)}</p>
@@ -164,7 +170,7 @@ function personHTML(id, tab){
   };
   return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}
     <p class="meta">${esc([relation(id), p.yr].filter(Boolean).join(" · "))}</p>
-    ${p.heb ? `<p class="heb" lang="he" dir="auto">${esc(p.heb)}</p>` : ""}${p.ht ? `<p class="meta">${esc(p.ht)}</p>` : ""}
+    ${p.heb ? `<p class="heb" lang="he" dir="auto">${esc(p.heb)}</p>` : ""}${p.ht ? `<p class="meta">${esc(p.ht)}</p>` : ""}${vitalsHTML(p)}
     <div class="acts"><button class="btn" data-show="${id}">Show in tree</button>${!EXT.has(id) && (p.f || p.m) ? `<button class="btn soft" data-centre="${id}">Start the chart here</button>` : ""}</div></div>
     <div class="ptabs" role="tablist">${[["story","Story"],["family","Family"],["sources","Sources"],["next","Next step"]].slice(0, EXT.has(id) ? 3 : 4).map(([k, l]) => `<button role="tab" data-ptab="${k}" aria-selected="${k === tab}">${l}</button>`).join("")}</div>
     <div role="tabpanel">${body[tab]()}</div>`;
