@@ -24,7 +24,7 @@ To add a portrait, put the picture in `img/people/` and add `photo:"img/people/n
 
 ## Extended family
 
-The star atlas opens with the ancestors only. The button with two people, or **Menu → People → Extended family**, adds the relatives in `js/relatives.js`: brothers, sisters, cousins, the people they married, and the families of those people. The other charts show ancestors only.
+The star atlas opens with the ancestors only. The button with two people, or **Menu → People → Extended family**, adds the relatives in `js/relatives.js`: brothers, sisters, cousins, the people they married, and the families of those people. Each family is a small constellation beside the ancestor that it comes from, so the ancestors do not move. A click opens the family as a chart with a column for each generation, or as a list on a phone (`groups`, `knots` and `family` in `js/tree.js`). The other charts show ancestors only.
 
 To add a relative, give them parents (`f`, `m`), or `sp` (the people they married), or `sibOf` (a brother or sister, when the parents are not in the tree), or `gp` (a grandparent, when the parents are not known; add `rel` too). The site works out the generation and the relation, for example “First cousin twice removed”. Use `rel` only when it cannot. `st` is the grade of the link that joins the person to the tree. If the evidence differs for the two parents, set `fSt` and `mSt` on the child. For example, `fSt:"doc", mSt:"prob"` marks the mother as probable and keeps the father documented. The cousin label follows the evidence along the path to the shared ancestor. `kin` adds other people to the Family tab.
 

@@ -1,7 +1,7 @@
 /* The chart: a star atlas (the one that opens first), a 210 degree fan, a pedigree or a paper-cut. */
 {
   const svg = $("#tree"), g = svg.firstElementChild;
-  const S = {root:"root", kind:"sky", level:2, gens:9, cutGens:4, sel:null, ext:false};
+  const S = {root:"root", kind:"sky", level:2, gens:9, cutGens:4, sel:null, ext:false, open:null};
   const KINDS = {sky:"Star atlas", fan:"Fan chart", ped:"Pedigree", cut:"Paper-cut"};
   const gens = () => S.kind === "cut" ? S.cutGens : S.gens;
   const kinOf = tree => tree.id === "root" ? KIN : {sibs:[], half:[]};
@@ -56,7 +56,7 @@
     for (const [s, fs, c] of rows) { el("text", {y:(y + fs * .55).toFixed(1), "font-size":fs.toFixed(1), class:c}, t).textContent = s; y += fs * 1.1; }
   }
   function cell(n, to){
-    const p = P[n.id], e = el("g", {class:"cell " + p.st + (EXT.has(n.id) ? " ext" : ""), tabindex:0, role:"button", "data-id":n.id, "aria-label":p.living ? p.n + (p.fate ? "" : ", living") : [p.n, p.yr, relation(n.id), STATUS[p.st].label].filter(Boolean).join(", ")}, to);
+    const p = P[n.id], e = el("g", {class:"cell " + p.st, tabindex:0, role:"button", "data-id":n.id, "aria-label":p.living ? p.n + (p.fate ? "" : ", living") : [p.n, p.yr, relation(n.id), STATUS[p.st].label].filter(Boolean).join(", ")}, to);
     cells[n.id] = e; return e;
   }
   /* a round portrait */
@@ -120,14 +120,13 @@
   const ORDER = ["bonk","khar","vor","self","gold","gal","iasiM","war","mie"], seats = {};
   function settle(every, links, R, hole){
     const key = every.map(n => n.id).join() + "|" + Math.round(R) + "|" + Math.round(hole); if (seats[key]) return seats[key];
-    const wide = every.some(n => EXT.has(n.id)), steps = wide ? 420 : 900, by = {}; for (const n of every) (by[P[n.id].line] ??= []).push(n); const got = ORDER.filter(l => by[l]), need = l => by[l].length ** .85 + (l === "self" ? 4.500 : 1.2), W = got.reduce((s, l) => s + need(l), 0); let a = wide ? 2.2 : 2.55;
+    const steps = 900, by = {}; for (const n of every) (by[P[n.id].line] ??= []).push(n); const got = ORDER.filter(l => by[l]), need = l => by[l].length ** .85 + (l === "self" ? 4.500 : 1.2), W = got.reduce((s, l) => s + need(l), 0); let a = 2.55;
     const near = new Map(every.map(n => [n, 0])); { const seen = new Set(), q = every.filter(n => P[n.id].line === "self"); (q.length ? q : [every[0]]).forEach(n => seen.add(n)); const go = [...seen]; while (go.length) { const n = go.shift(); for (const [u, v] of links) for (const [x, y] of [[u, v], [v, u]]) if (x === n && !seen.has(y)) { seen.add(y); near.set(y, near.get(n) + 1); go.push(y); } } }
     for (const l of got) { const w = need(l) / W * Math.PI * 2, list = by[l], d0 = Math.min(...list.map(n => near.get(n))), d1 = Math.max(...list.map(n => near.get(n)));
       list.forEach((n, i) => { n.t = a + w / 2; n.w = w; const q = a + w * (i + .5) / list.length, r = hole + 70 + (R - hole - 130) * (d1 > d0 ? (near.get(n) - d0) / (d1 - d0) : .5); n.x = Math.cos(q) * r; n.y = Math.sin(q) * r; }); a += w; }
     const HOME = {pf:[-.37,-.33], pm:[-.02,-.33], root:[-.19,-.47], simonK:[-.19,-.61], josephK:[-.19,-.76], nora:[-.5,-.72], elenaKJ:[-.35,-.6], rainierKJ:[-.55,-.52], aaronD:[.06,-.55], chajeK:[-.72,-.2], pff:[-.6,-.44]};
-    if (wide) { delete HOME.chajeK; for (const i in HOME) HOME[i] = [-.16 + (HOME[i][0] + .16) * .6, -.4 + (HOME[i][1] + .4) * .6]; }
-    const home = () => { for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R); }; if (wide) home();   /* with the extended family, the close family has its place first and the others go around it */
-    const N = every.length, X = new Float64Array(N), Y = new Float64Array(N), at = new Map(every.map((n, i) => [n, i])), own = every.map(n => P[n.id].line === "self"), pin = every.map(n => wide && !!HOME[n.id]), pairs = links.map(([u, v]) => [at.get(u), at.get(v)]);
+    const home = () => { for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R); };
+    const N = every.length, X = new Float64Array(N), Y = new Float64Array(N), at = new Map(every.map((n, i) => [n, i])), own = every.map(n => P[n.id].line === "self"), pairs = links.map(([u, v]) => [at.get(u), at.get(v)]);
     for (let step = 0; step < steps; step++) {
       const cool = 1 - step / steps; X.fill(0); Y.fill(0);
       for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const A = every[i], B = every[j], dx = A.x - B.x || .1, dy = (A.y - B.y) * 1.45, d2 = dx * dx + dy * dy, d = Math.sqrt(d2), f = Math.min(9, (own[i] && own[j] ? 27000 : 15000) / d2) * (d < 260 ? 1 : .25); X[i] += dx / d * f; Y[i] += dy / d * f; X[j] -= dx / d * f; Y[j] -= dy / d * f; }
@@ -135,7 +134,7 @@
       /* a star stays off the lines of other people */
       for (const [a, b] of pairs) { const u = every[a], v = every[b], W = v.x - u.x, H = v.y - u.y, L = W * W + H * H || 1; for (let i = 0; i < N; i++) { if (i === a || i === b) continue; const n = every[i], t = ((n.x - u.x) * W + (n.y - u.y) * H) / L; if (t < .05 || t > .95) continue; const dx = n.x - u.x - t * W, dy = n.y - u.y - t * H; if (Math.abs(dx) > 34 || Math.abs(dy) > 34) continue; const d = Math.hypot(dx, dy) || 1; if (d < 34) { const f = (34 - d) * .11; X[i] += dx / d * f; Y[i] += dy / d * f; } } }
       every.forEach((n, i) => {
-        if (pin[i]) return; let q = Math.atan2(n.y, n.x), e = n.t - q; e = Math.atan2(Math.sin(e), Math.cos(e)); const over = Math.max(0, Math.abs(e) - n.w * .36) * Math.sign(e), r = Math.hypot(n.x, n.y) || 1;
+        let q = Math.atan2(n.y, n.x), e = n.t - q; e = Math.atan2(Math.sin(e), Math.cos(e)); const over = Math.max(0, Math.abs(e) - n.w * .36) * Math.sign(e), r = Math.hypot(n.x, n.y) || 1;
         X[i] += -Math.sin(q) * over * 7; Y[i] += Math.cos(q) * over * 7; const push = Math.max(0, hole + 26 - r) * .16 - Math.max(0, r - R + 52) * .3; X[i] += n.x / r * push; Y[i] += n.y / r * push;
         const m = Math.hypot(X[i], Y[i]), c = Math.min(1, (3 + 11 * cool) / (m || 1)) * (.35 + .65 * cool); n.x += X[i] * c; n.y += Y[i] * c;
       });
@@ -164,27 +163,11 @@
       el("circle", {cx:Math.cos(b) * mid, cy:Math.sin(b) * mid, r:4 * u, class:"stud"}, e);
     });
   }
-  /* the extended family of the people on the chart: follow the links from person to person, within the evidence and the generations */
-  function wider(from){
-    if (!S.ext) return []; const seen = new Set(from.map(n => n.id)), go = [...seen], out = [];
-    while (go.length) { const i = go.shift(), p = P[i]; for (const k of [...(KIDS[i] || []), p.f, p.m, ...(WED[i] || []), ...(SIB[i] || []), ...(GRAND[i] || [])]) if (k && EXT.has(k) && !seen.has(k) && shown(k) && GEN[k] <= gens()) { seen.add(k); go.push(k); out.push({id:k, d:Math.max(0, GEN[k] - GEN[S.root]), kids:[]}); } }
-    return out;
-  }
   function sky(tree){
     const all = flat(tree), kin = [], fam = kinOf(tree), find = id => every.find(n => n.id === id), add = id => { if (id) kin.push({id, d:0, kids:[]}); }; [...fam.sibs, ...fam.half, fam.wife, fam.husband].forEach(add);
-    const every = [...all, ...kin, ...wider([...all, ...kin])], links = [], tie = (u, v) => u && v && links.push([u, v]);
+    const every = [...all, ...kin], links = [], tie = (u, v) => u && v && links.push([u, v]);
     for (const n of all) for (const k of n.kids) tie(n, k);
     for (const id of [...fam.sibs, ...fam.half]) { tie(find(id), find(P[id].f)); tie(find(id), find(P[id].m)); } if (fam.wife) tie(find(fam.wife), find("pf")); if (fam.husband) tie(find(fam.husband), find("pm"));
-    /* a relative has one line up, to the parent who joins them to the tree, so that a large family does not become a net */
-    { const at = new Map(every.map(n => [n.id, n])), done = new Set(), wed = (a, b) => { const k = [a, b].sort().join(); if (!done.has(k) && at.has(a) && at.has(b)) { done.add(k); tie(at.get(a), at.get(b)); } };
-      for (const n of every) if (EXT.has(n.id)) {
-        const p = P[n.id], viaMother = p.m && (STEP[n.id] === p.m || (EXT.has(p.m) && (WED[p.f] || []).length > 1));
-        const [a, b] = viaMother ? [p.m, p.f] : [p.f, p.m];
-        tie(n, at.get(a) || at.get(b));
-        if (p.sibOf) tie(n, at.get(p.sibOf)); if (p.gp) tie(n, at.get(p.gp));
-        for (const w of WED[n.id] || []) wed(n.id, w);
-      }
-    }
     const R = Math.max(300, 640 * Math.sqrt(every.length / 86)), hole = R * .2, u = R / 640, out = R + 14 + 58 * u, at = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
     const where = settle(every, links, R, hole); for (const n of every) [n.x, n.y] = where[n.id];
     const ring = (r, c) => el("circle", {r, class:c}, g);
@@ -198,8 +181,8 @@
     const hers = el("g", {class:"hers"}, g); hers.append(...[...g.children].filter(e => e !== hers && e.tagName !== "defs" && !wheel.includes(e)));
     const tube = el("g", {class:"tube", "aria-hidden":true}, g), front = el("g", {}, g); front.append(...wheel); g.append(hers);
     const col = n => skyColour(n.id), web = el("g", {}, g), segs = [], ties = []; bonds = {};
-    for (const [u, v] of links) { segs.push([u.x, u.y, v.x, v.y]); const weak = STATUS[P[u.id].st].lv > STATUS[P[v.id].st].lv ? u : v, far = P[u.id].line === "self" ? v : u, e = el("path", {d:`M${u.x} ${u.y}L${v.x} ${v.y}`, stroke:col(P[u.id].line === P[v.id].line ? u : far), class:"web " + P[weak.id].st + (EXT.has(u.id) || EXT.has(v.id) ? " ext" : "")}, web); ties.push([e, u, v, far]); (bonds[u.id] ??= []).push([e, v.id]); (bonds[v.id] ??= []).push([e, u.id]); }
-    const wide = every.some(n => EXT.has(n.id)), size = n => MAG[P[n.id].st] * (wide && !EXT.has(n.id) ? 1.35 : 1), F = n => !wide ? 21 : EXT.has(n.id) ? 22 : 31, stars = every.map(n => { const r = size(n) + 2; return [n.x - r, n.y - r, n.x + r, n.y + r]; }), words = [], first = n => P[n.id].n.split(" ")[0];
+    for (const [u, v] of links) { segs.push([u.x, u.y, v.x, v.y]); const weak = STATUS[P[u.id].st].lv > STATUS[P[v.id].st].lv ? u : v, far = P[u.id].line === "self" ? v : u, e = el("path", {d:`M${u.x} ${u.y}L${v.x} ${v.y}`, stroke:col(P[u.id].line === P[v.id].line ? u : far), class:"web " + P[weak.id].st}, web); ties.push([e, u, v, far]); (bonds[u.id] ??= []).push([e, v.id]); (bonds[v.id] ??= []).push([e, u.id]); }
+    const size = n => MAG[P[n.id].st], F = () => 21, stars = every.map(n => { const r = size(n) + 2; return [n.x - r, n.y - r, n.x + r, n.y + r]; }), words = [], first = n => P[n.id].n.split(" ")[0];
     /* the best place for a name: clear of names first, then of stars, then of lines */
     const hit = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
     const through = ([x0, y0, x1, y1], [a, b, c, d]) => { let t0 = 0, t1 = 1; for (const [p, q, lo, hi] of [[a, c - a, x0, x1], [b, d - b, y0, y1]]) { if (Math.abs(q) < 1e-6) { if (p < lo || p > hi) return 0; continue; } const u = (lo - p) / q, v = (hi - p) / q; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t1 > t0 ? (t1 - t0) * Math.hypot(c - a, d - b) : 0; };
@@ -214,12 +197,118 @@
       p.st === "hyp" ? el("circle", {cx:n.x, cy:n.y, r, class:"idea", stroke:col(n)}, c) : el("path", {d:star(n.x, n.y, r), fill:col(n)}, c); el("circle", {cx:n.x, cy:n.y, r:Math.max(20, r), class:"halo"}, c);
       el("text", {x:s.x.toFixed(1), y:(s.y + F(n) * .74).toFixed(1), "font-size":F(n), style:`text-anchor:${s.a}`}, c).textContent = s.t;
     });
+    const small = S.ext ? knots({every, stars, words, segs, R}) : [];
     box = {x:-out - 4, y:-out - 4, w:2 * out + 8, h:2 * out + 8};
     /* what the side view needs: how far back each star is, and the empty rings behind the wheel */
     const back = n => S.root === "root" ? GEN[n.id] : n.d, most = Math.max(1, ...every.map(back)), gap = Math.min(300, 1400 / most), note = t => { const e = el("text", {class:"depth"}, tube); e.textContent = t; return e; };
-    deep = {R:R + 14, out, most, gap, long:most * gap, front, hers, tube, ties, stars:every.map(n => ({n, z:back(n) * gap, e:cells[n.id], b:spots.get(n).b, r:size(n), far:back(n), text:cells[n.id].querySelector("text"), slot:0})).sort((p, q) => p.far - q.far),
+    deep = {R:R + 14, out, most, gap, long:most * gap, front, hers, tube, ties, small, stars:every.map(n => ({n, z:back(n) * gap, e:cells[n.id], b:spots.get(n).b, r:size(n), far:back(n), text:cells[n.id].querySelector("text"), slot:0})).sort((p, q) => p.far - q.far),
       rings:Array.from({length:most}, (_, i) => el("path", {class:"hoop"}, tube)).reverse(), rails:Array.from({length:12}, () => el("path", {class:"spoke"}, tube)), near:note("This generation"), last:note(`${["", "One generation", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][most] || most}${most > 1 ? " generations" : ""} back`)};
   }
+
+  /* ---------- the extended family: each family of relatives is a small constellation beside its ancestor, and it opens into a chart of its own ---------- */
+  let heart = null, lay = {}, nest = null;   /* heart: the person an opened family starts from. lay: how an opened family is fitted to the window */
+  /* every relative hangs on one direct ancestor. A family that joined by marriage and has its own colour is a group of its own. */
+  function groups(){
+    const key = S.level + "|" + S.gens; if (nest?.key === key) return nest;
+    const up = {}, of = {}, kids = {}, list = {}, inn = i => shown(i) && GEN[i] <= gens();
+    const held = i => inn(i) && (!EXT.has(i) || held(STEP[i]));   /* a relative needs a visible path back to a visible ancestor */
+    for (const i of EXT) if (held(i)) { const c = STEP[i]; up[i] = c; (kids[c] ??= []).push(i); }
+    const find = i => { if (of[i]) return of[i]; const c = up[i]; return of[i] = !EXT.has(c) ? c : P[i].line !== P[c].line && P[i].line === "bonk" ? "+" + i : find(c); };
+    for (const i in up) (list[find(i)] ??= []).push(i);
+    return nest = {key, up, of, kids, list};
+  }
+  const holds = id => EXT.has(id) ? groups().of[id] ?? null : null;
+  const link = (i, c) => { const p = P[i], q = P[c]; return p.f === c || p.m === c ? "kid" : q.f === i || q.m === i ? "parent" : p.gp === c ? "grand" : (WED[i] || []).includes(c) ? "wed" : "sib"; };
+  const poss = n => n + (/s$/.test(n) ? "’" : "’s");
+  const groupName = k => k[0] === "+" ? LINES[P[k.slice(1)].line].name : poss(P[k].n) + " family";
+  const crumb = (t, s) => { const c = $("#crumb"); c.hidden = !t; if (t) { c.querySelector("b").textContent = t; c.querySelector("small").textContent = s; } };
+  const kin = (n, w = "relative") => `${n} ${w}${n === 1 ? "" : "s"}`;
+  function starCell(id, x, y, r, F, text, at = {}){
+    const c = cell({id, d:0, kids:[]}, g); c.style.setProperty("--d", 1);
+    P[id].st === "hyp" ? el("circle", {cx:x, cy:y, r, class:"idea", stroke:skyColour(id)}, c) : el("path", {d:star(x, y, r), fill:skyColour(id)}, c);
+    el("circle", {cx:x, cy:y, r:Math.max(F * .75, r + 3), class:"halo"}, c);
+    if (text) { const t = el("text", {x:x + r + 6, y:y + F * .33, "font-size":F, style:"text-anchor:start", ...at}, c); t.textContent = text; }
+    return c;
+  }
+  const bind = (a, b, e) => { (bonds[a] ??= []).push([e, b]); (bonds[b] ??= []).push([e, a]); };
+  function openable(e, name, act){
+    e.setAttribute("tabindex", 0); e.setAttribute("role", "button"); e.setAttribute("aria-label", name + ". Open");
+    e.addEventListener("click", () => pz.moved || act()); e.addEventListener("keydown", v => { if (v.key === "Enter" || v.key === " ") { v.preventDefault(); act(); } });
+  }
+  /* go closer first, then open */
+  function enter(k, from){ hideTip(); const show = () => { S.open = k; render(); $("#crumb button").focus({preventScroll:true}); }; if (!from || matchMedia("(prefers-reduced-motion: reduce)").matches) return show(); const {x, y, r} = from;
+    const z = Math.min(innerWidth, innerHeight) / (2.6 * r); pz.go(z, innerWidth / 2 - x * z, innerHeight / 2 - y * z); svg.classList.add("leaving"); setTimeout(() => { svg.classList.remove("leaving"); if (view === "tree" && S.kind === "sky" && S.ext && !S.open) show(); }, 380); }
+  const leave = () => { const k = S.open; S.open = null; render(); g.querySelector(`[data-knot="${k}"]`)?.focus({preventScroll:true}); };
+
+  /* A small picture of one family: the founder is in the middle, each step outwards is one link further away. */
+  function mini(root, kids, rad){
+    const out = [], w = i => (kids[i] || []).reduce((s, k) => s + w(k), 0) || 1, deepest = i => 1 + Math.max(0, ...(kids[i] || []).map(deepest)), D = Math.max(1, deepest(root) - 1);
+    (function go(i, a0, a1, d, from){ const a = (a0 + a1) / 2, r = d ? rad * (.3 + .7 * d / D) * (.9 + .16 * chance(i)) : 0, me = {i, x:Math.cos(a) * r, y:Math.sin(a) * r, from}; out.push(me); let q = a0; const all = w(i); for (const k of kids[i] || []) { const b = q + (a1 - a0) * w(k) / all; go(k, q, b, d + 1, me); q = b; } })(root, chance(root) * 6, chance(root) * 6 + Math.PI * 2, 0, null);
+    return out;
+  }
+  /* The ancestors stay where they are, and each family of relatives is a small constellation beside its ancestor */
+  function knots({every, stars, words, segs, R}){
+    const {list, kids, up} = groups(), at = Object.fromEntries(every.map(n => [n.id, n])), done = [], G = el("g", {class:"knots"}, g); g.insertBefore(G, g.querySelector(".cell"));
+    const seg = (x, y, [a, b, c, d]) => { const W = c - a, H = d - b, t = Math.max(0, Math.min(1, ((x - a) * W + (y - b) * H) / (W * W + H * H || 1))); return Math.hypot(x - a - t * W, y - b - t * H); };
+    const rect = (x, y, [a, b, c, d]) => Math.hypot(Math.max(a - x, 0, x - c), Math.max(b - y, 0, y - d));
+    const order = Object.keys(list).sort((a, b) => (a[0] === "+") - (b[0] === "+") || list[b].length - list[a].length);
+    for (const k of order) {
+      const n = list[k].length, own = k[0] === "+", id = own ? k.slice(1) : k, home = own ? done.find(o => o.k === groups().of[up[id]]) : at[k]; if (!home) continue;
+      const rad = 9 + 5.4 * Math.sqrt(n), near = own ? home.rad : 14; let best = null;
+      for (let d = near + rad + 8; d < near + rad + 200; d += 12) for (let q = 0; q < 40; q++) {
+        const a = q * Math.PI / 20, x = home.x + Math.cos(a) * d, y = home.y + Math.sin(a) * d; let c = (d - near - rad) * .55 + Math.max(0, Math.hypot(x, y) + rad + 20 - R) * 30;
+        const y1 = y + 9, r1 = rad + 13;
+        for (const s of stars) c += Math.max(0, r1 + 4 - rect(x, y1, s)) * 5; for (const s of words) c += Math.max(0, r1 - rect(x, y1, s)) * 5;
+        for (const s of segs) c += Math.max(0, r1 - 6 - seg(x, y1, s)) * 1.6;
+        for (const o of done) c += Math.max(0, r1 + o.rad + 12 - Math.hypot(x - o.x, y1 - o.y - 9)) * 9;
+        if (!best || c < best.c) best = {c, x, y};
+      }
+      const {x, y} = best, e = el("g", {class:"knot", "data-knot":k, transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`}, G), dx = home.x - x, dy = home.y - y, L = Math.hypot(dx, dy) || 1, colour = skyColour(list[k][0]);
+      const flat = `M${dx / L * (rad + 3)} ${dy / L * (rad + 3)}L${dx - dx / L * (near + 2)} ${dy - dy / L * (near + 2)}`, stem = el("path", {class:"stem", stroke:colour, d:flat, transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`}); G.prepend(stem); done.push({k, x, y, rad, e, stem, flat, home, n:own ? home.n : home});
+      el("circle", {r:Math.max(34, rad + 5), class:"reach"}, e); el("circle", {r:rad + 5, class:"glow", fill:colour}, e);
+      const m = mini(id, kids, rad), d = m.filter(o => o.from).map(o => `M${o.from.x.toFixed(1)} ${o.from.y.toFixed(1)}L${o.x.toFixed(1)} ${o.y.toFixed(1)}`).join(""); el("path", {d, class:"thread", stroke:colour}, e);
+      el("path", {d:m.filter(o => own || o.i !== id).map(o => star(o.x, o.y, 3.1 + 1.4 * chance(o.i + "s"))).join(""), fill:colour, class:"motes"}, e);
+      el("text", {y:rad + 21, class:"count"}, e).textContent = n;
+      const name = groupName(k); openable(e, `${name}, ${kin(n)}`, () => enter(k, walking ? null : {x, y, r:rad}));
+      e.addEventListener("pointermove", v => { if (v.pointerType === "touch" || svg.classList.contains("drag")) return; v.stopPropagation(); showTip(v, `<b>${esc(name)}</b><small>${kin(n)} · select to open</small>`); });
+    }
+    return done;
+  }
+  /* One family, opened: a column for each generation, or on a phone a list that steps in at each generation.
+     The parents of a person who married in are not descendants, so each such family has its own block with a heading. */
+  function family(k){
+    const {list, kids} = groups(), own = k[0] === "+", root = own ? k.slice(1) : k, n = list[k].length, inn = new Set(list[k]), narrow = phone(), F = 15, row = narrow ? 29 : 24, IN = 26, web = el("g", {}, g); heart = root; svg.classList.add("list");
+    const born = i => P[i].living ? "" : P[i].yr || "", long = i => (EXT.has(i) ? 14 : 18) + P[i].n.length * F * (EXT.has(i) ? .475 : .54) + (born(i) ? 9 + born(i).length * 5.9 : 0), queue = [], blocks = [];
+    const later = {kid:3, grand:3, wed:0, sib:2}, below = i => (kids[i] || []).filter(x => inn.has(x)).map(x => [x, link(x, i)]);
+    const next = i => { const l = below(i).filter(([, how]) => how !== "parent"); if (!own && i === root && childOf[root]) l.push([childOf[root], "kid"]); return l.sort((a, b) => later[a[1]] - later[b[1]] || (b[0] === childOf[root]) - (a[0] === childOf[root]) || elder(a[0], b[0])); };
+    function block(heads, title){
+      const pos = new Map(), free = {}, edges = []; let all = 0;
+      const put = (i, col, r0) => {
+        const r = narrow ? all++ : Math.max(r0, free[col] ?? 0); free[col] = r + 1; pos.set(i, {col, r});
+        const ma = below(i).filter(([, how]) => how === "parent").map(([x]) => x); if (ma.length) queue.push([ma, "Parents of " + P[i].n]);
+        for (const [x, how] of next(i)) { edges.push([i, x, how]); put(x, col + ({kid:1, grand:2}[how] || 0), how === "kid" || how === "grand" ? r : r + 1); }
+      };
+      heads.forEach((i, j) => { put(i, 0, j); if (j) edges.push([heads[0], i, "wed"]); });
+      const cols = [...new Set([...pos.values()].map(p => p.col))].sort((a, b) => a - b), X = {}; let x = 0; for (const c of cols) { X[c] = narrow ? c * IN : x; x += 46 + Math.max(...[...pos].filter(([, p]) => p.col === c).map(([i]) => long(i))); }
+      blocks.push({pos, edges, X, title, cols, w:Math.max(...[...pos].map(([i, p]) => X[p.col] + long(i)), title ? title.length * 7.4 : 0), h:(Math.max(...[...pos.values()].map(p => p.r)) + 1) * row + 34});
+    }
+    block([root], ""); while (queue.length) block(...queue.shift());
+    /* the main family first, then the others in the free space beside and below it */
+    const [main, ...rest] = blocks, wide = narrow ? 0 : Math.max(main.w, 1180); main.x = main.y = 0; const put = [main], gapX = 56, gapY = narrow ? 18 : 26;
+    for (const b of rest) { let best = null; for (const y of [0, ...put.map(o => o.y + o.h + gapY)]) for (const x of [0, ...put.map(o => o.x + o.w + gapX)]) { if (x && x + b.w > wide || put.some(o => x < o.x + o.w + gapX - 1 && o.x < x + b.w + gapX - 1 && y < o.y + o.h + gapY - 1 && o.y < y + b.h + gapY - 1)) continue; if (!best || y < best.y || y === best.y && x < best.x) best = {x, y}; } Object.assign(b, best); put.push(b); }
+    for (const b of blocks) {
+      const at = i => { const p = b.pos.get(i); return [b.x + b.X[p.col], b.y + p.r * row]; }, line = (i, j, d, c = "") => bind(i, j, el("path", {d, stroke:skyColour(j), class:"web " + P[j].st + c}, web));
+      if (b.title) el("text", {x:b.x - 6, y:b.y - 25, class:"gen"}, g).textContent = b.title; else if (!own && !narrow) for (const c of b.cols) if (c) el("text", {x:b.X[c] - 6, y:-25, class:"gen"}, g).textContent = ["", "Children", "Grandchildren", "Great-grandchildren"][c] || up1(great(c - 2, "grandchildren"));
+      for (const [i, j, how] of b.edges) { const [ax, ay] = at(i), [bx, by] = at(j);
+        if (how === "wed" || how === "sib") line(i, j, `M${ax} ${ay}C${ax - 13} ${ay} ${bx - 13} ${by} ${bx} ${by}`, " wed");
+        else if (narrow) line(i, j, `M${ax} ${ay + 8}V${by - 7}Q${ax} ${by} ${ax + 7} ${by}H${bx}`);
+        else { const t = bx - 24, s = ax + long(i) + 6; line(i, j, ay === by ? `M${s} ${ay}H${bx}` : `M${s} ${ay}H${t - 7}Q${t} ${ay} ${t} ${ay + 7}V${by - 7}Q${t} ${by} ${t + 7} ${by}H${bx}`); } }
+      for (const i of b.pos.keys()) { const [px, py] = at(i), big = !EXT.has(i), c = starCell(i, px, py, MAG[P[i].st] * (big ? .95 : .72), big ? F + 2 : F, P[i].n), t = c.querySelector("text"); c.prepend(el("rect", {x:px - 12, y:py - row / 2, width:long(i) + 12, height:row, class:"reach"})); c.classList.toggle("line", big); if (born(i)) el("tspan", {dx:7, "font-size":11.5, class:"yrs"}, t).textContent = born(i); }
+    }
+    const W = Math.max(...blocks.map(b => b.x + b.w)), H = Math.max(...blocks.map(b => b.y + b.h)); box = {x:-16, y:-40, w:W + 24, h:H + 20}; lay = {min:narrow ? .98 : .8};
+    crumb(groupName(k), `${kin(n)}${own ? "" : " · " + relation(k)}`);
+  }
+
 
   /* paper-cut: two matching halves inside a frame, after the mizrah papers of Eastern Europe */
   const CUT = {paper:"#efe3c8", dark:"#16202b", red:"#c4452f", blue:"#3f7fa0", gold:"#d9a441", green:"#6f8f5a"};
@@ -282,8 +371,10 @@
   const hoop = (r, z, t) => Array.from({length:60}, (_, i) => at3(Math.cos(i * 6 * RAD) * r, Math.sin(i * 6 * RAD) * r, z, t));
   function pose(mode = "free"){   /* names: "free" finds the best places, "keep" only fades a name that is covered, "none" leaves them alone */
     const {a, b} = turn, flat0 = !a && !b, s = Math.min(1, Math.hypot(Math.sin(a), Math.sin(b))), n1 = v => v.toFixed(1), line = l => "M" + l.map(q => n1(q[0]) + " " + n1(q[1])).join("L");
-    const {R, out, gap, long, most, front, hers, tube, ties, stars, rings, rails, near, last} = deep, [e0, e1, s0, s1] = [[-out, 0], [out, 0], [0, -out], [0, out]].map(q => at3(...q, 0)), m = [(e1[0] - e0[0]) / 2 / out, (e1[1] - e0[1]) / 2 / out, (s1[0] - s0[0]) / 2 / out, (s1[1] - s0[1]) / 2 / out, (e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2];
+    const {R, out, gap, long, most, front, hers, tube, ties, small:knot, stars, rings, rails, near, last} = deep, [e0, e1, s0, s1] = [[-out, 0], [out, 0], [0, -out], [0, out]].map(q => at3(...q, 0)), m = [(e1[0] - e0[0]) / 2 / out, (e1[1] - e0[1]) / 2 / out, (s1[0] - s0[0]) / 2 / out, (s1[1] - s0[1]) / 2 / out, (e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2];
     svg.classList.toggle("walk", !flat0); tube.style.opacity = Math.min(1, s * 2); for (const e of [front, hers]) flat0 ? e.removeAttribute("transform") : e.setAttribute("transform", `matrix(${m.map(v => +v.toFixed(5)).join(" ")})`);
+    /* a small constellation is as far back as its ancestor */
+    for (const o of knot) { const at = `translate(${n1(o.x)} ${n1(o.y)})`; if (flat0) { o.e.setAttribute("transform", at); o.stem.setAttribute("transform", at); o.stem.setAttribute("d", o.flat); continue; } const z = (S.root === "root" ? GEN[o.n.id] : o.n.d) * gap, p = at3(o.x, o.y, z); o.e.setAttribute("transform", `translate(${n1(p[0])} ${n1(p[1])}) scale(${p[2].toFixed(3)})`); o.stem.removeAttribute("transform"); o.stem.setAttribute("d", line([p, at3(o.home.x, o.home.y, z)])); }
     if (flat0) { for (const [e, u, v] of ties) { e.setAttribute("d", `M${u.x} ${u.y}L${v.x} ${v.y}`); e.removeAttribute("stroke-opacity"); } for (const t of stars) { t.e.removeAttribute("transform"); t.e.classList.remove("mute"); t.text.style.transform = ""; t.slot = 0; } return drift(pz); }
     rings.forEach((e, i) => e.setAttribute("d", line(hoop(R, (most - i) * gap)) + "Z"));
     rails.forEach((e, i) => { const x = Math.cos(i * 30 * RAD) * R, y = Math.sin(i * 30 * RAD) * R; e.setAttribute("d", line([at3(x, y, 0), at3(x, y, long)])); });
@@ -329,7 +420,7 @@
   }
   const told = () => { document.body.classList.toggle("walking", walking); const b = $("#walkBtn"), t = walking ? "Back to the front" : "Walk around the side"; b.setAttribute("aria-pressed", walking); b.setAttribute("aria-label", t); b.title = t; const k = $("#kinBtn"), w = S.ext ? "Show ancestors only" : "Show the extended family"; k.setAttribute("aria-pressed", S.ext); k.setAttribute("aria-label", w); k.title = w; };
   function walk(on){
-    if (S.kind !== "sky" || on === walking) return; if (on && !(turn.a || turn.b)) seat = {k:pz.k, x:pz.x, y:pz.y, rest}; walking = on; look(null); hideTip(); told();
+    if (S.kind !== "sky" || !deep || on === walking) return; if (on && !(turn.a || turn.b)) seat = {k:pz.k, x:pz.x, y:pz.y, rest}; walking = on; look(null); hideTip(); told();
     pz.turn = on ? (dx, dy) => { const lim = (v, m) => Math.max(-m, Math.min(m, v)); if (!aim) { still(); aim = {...turn}; spin = requestAnimationFrame(follow); } aim.a = lim(aim.a - dx * .0052, 76 * RAD); aim.b = lim(aim.b + dy * .003, 32 * RAD); } : null;
     pz.drop = on ? () => { const q = aim || turn; if (Math.abs(q.a) < 11 * RAD && Math.abs(q.b) < 14 * RAD) walk(false); } : null;   /* near the front, it settles there */
     const to = on || !seat || !panel.hidden ? fit(true, true) : [seat.k, seat.x, seat.y]; if (!on && seat) rest = seat.rest;
@@ -342,11 +433,13 @@
     if (!walking || view !== "tree" || e.metaKey || e.ctrlKey || e.altKey || !panel.hidden || !$("#sheet").hidden || !$("#palette").hidden || document.querySelector("dialog[open]")) return;
     if (e.key === "Escape") return walk(false); const d = {ArrowLeft:[-30, 0], ArrowRight:[30, 0], ArrowUp:[0, -30], ArrowDown:[0, 30]}[e.key]; if (d) { e.preventDefault(); pz.turn(...d); }
   }, true);
+  $("#crumb button").addEventListener("click", () => { closePanel(); leave(); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && S.open && view === "tree" && ["#panel", "#palette", "#sheet", "#menu", "#viewer"].every(i => $(i).hidden)) leave(); }, true);
   /* the star atlas moves aside for an open panel, unless a person has moved the sky */
   let rest = true;
   const beside = () => S.kind === "sky" && !phone() && !panel.hidden ? panel.offsetWidth + 12 : 0;
   function aside(){
-    if (view !== "tree" || S.kind !== "sky" || phone()) return; if (rest || walking) return fit(true);
+    if (view !== "tree" || S.kind !== "sky" || phone()) return; if ((rest && !lay.min) || walking) return fit(true);
     const n = beside() && S.sel && cells[S.sel]?.querySelector(".halo"); if (!n) return; const over = n.getAttribute("cx") * pz.k + pz.x - (innerWidth - beside() - 90); if (over > 0) pz.go(pz.k, pz.x - over, pz.y);
   }
   const flatBox = () => box;
@@ -356,10 +449,11 @@
     let k = Math.min((W - 2 * m.s) / box.w, (H - m.t - m.b) / box.h, 1.5);
     let x = W / 2 - (box.x + box.w / 2) * k, y = m.t + (H - m.t - m.b - box.h * k) / 2 - box.y * k;
     if (S.kind === "ped") { k = Math.max(k, phone() ? .62 : .72); const [r] = [cells[S.root].querySelector("rect")]; x = m.s; y = H / 2 - (+r.getAttribute("y") + 28) * k; if (box.h * k < H - m.t - m.b) y = m.t + (H - m.t - m.b - box.h * k) / 2; }
+    if (lay.min) { const top = phone() ? 124 : 84, foot = 24, w = W - (phone() ? 20 : 48), h = H - top - foot; k = Math.min(1.35, Math.max(lay.min, Math.min(w / box.w, h / box.h))); x = (box.w * k < w ? (W - box.w * k) / 2 : phone() ? 10 : 24) - box.x * k; y = top + (box.h * k < h ? (h - box.h * k) / 2 : 0) - box.y * k; }   /* an opened family starts at a size that can be read */
     if (ask) { if (!walking) pz.home = k; return [k, x, y]; }
     if (walking) return (glide ? pz.go : pz.set)(k, x, y);
     pz.home = k;
-    if (phone() && !glide && S.kind !== "ped" && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; const c = S.ext && cells[S.root].querySelector(".halo"); if (c) { x = W / 2 - c.getAttribute("cx") * k; y = H * .3 - c.getAttribute("cy") * k; } }   /* start close enough to read */
+    if (phone() && !glide && S.kind !== "ped" && !lay.min && k < .5) { k = .5; x = W / 2 - (box.x + box.w / 2) * .12; y = S.kind === "sky" ? H / 2 + 20 : H - 220; }   /* start close enough to read */
     (glide ? pz.go : pz.set)(k, x, y);
   }
   FT.skyNotes = () => S.kind === "sky" ? "The emblems of the twelve tribes of Israel mark the year. They say nothing about the tribe of any person here. The ring names each tribe and its Hebrew month in Rashi script. The order is the order of the camp in the Book of Numbers, chapter 2. To give each tribe a month in this order is one tradition; there are others. The pictures and their tribes are the ones in the mosaics, where each has its Hebrew name. Most agree with the banners in the Midrash (Bamidbar Rabbah 2:7). There, Issachar has the sun and moon, and Asher has an olive tree. The mosaics also show Levi, who is not in this ring. Clockwise from the top: " + SIGNS.map(([, , , tribe, moon]) => `${tribe} (${moon})`).join("; ") + ". " + SIGN_SOURCE : "";
@@ -367,13 +461,15 @@
     stand(); deep = null; g.innerHTML = ""; cells = {}; lines = {}; bonds = {}; over = null; svg.dataset.kind = document.body.dataset.chart = S.kind;
     const defs = el("defs", {}, g);
     for (const q in QUARTER) { const h = el("pattern", {id:"h-" + q, patternUnits:"userSpaceOnUse", width:6, height:6, patternTransform:"rotate(45)"}, defs); el("rect", {width:6, height:6, fill:"#fcfcf7"}, h); el("rect", {width:2.2, height:6, fill:QUARTER[q]}, h); }
-    const t = grow(S.root, 0); ({fan, ped:pedigree, sky, cut})[S.kind](t);
+    const t = grow(S.root, 0); lay = {}; heart = null; crumb(); svg.classList.remove("list");
+    const opened = S.kind === "sky" && S.ext && S.open && groups().list[S.open]; if (!opened) S.open = null; document.body.classList.toggle("opened", !!opened);
+    opened ? family(S.open) : ({fan, ped:pedigree, sky, cut})[S.kind](t);
     FT.markSelected(S.sel); keep || fit();
   }
   /* the line from a star to the start of the chart. Over a star, or after "Show in tree", the rest of the sky goes dim. */
   let over = null, held = null;
   function way(id){
-    if (id === S.root) return [id]; const from = {[S.root]:null}, go = [S.root];
+    const hub = heart || S.root; if (id === hub) return [id]; const from = {[hub]:null}, go = [hub];
     while (go.length && !(id in from)) { const i = go.shift(); for (const [, k] of bonds[i] || []) if (!(k in from)) { from[k] = i; go.push(k); } }
     if (!(id in from)) return []; const out = []; for (let i = id; i; i = from[i]) out.push(i);
     return S.root === "root" && KIN.sibs.includes(id) ? [...new Set([...out, P[id].f, P[id].m])] : out;   /* a brother or a sister shares both parents */
@@ -385,16 +481,16 @@
   }
   const look = id => { if (over !== id) { over = id; trace(); } };
   FT.markSelected = id => { S.sel = id; held = null; for (const i in cells) cells[i].classList.toggle("sel", i === id); trace(); aside(); };
-  FT.centreOn = id => { S.root = id; render(); };
+  FT.centreOn = id => { S.root = id; S.open = null; render(); };
   FT.showInTree = id => {
     const need = Math.max(...lineage(id).map(x => STATUS[P[x].st].lv));
     if (need > S.level) S.level = need;
-    if (EXT.has(id)) { S.ext = true; S.kind = "sky"; told(); }
+    if (EXT.has(id)) { S.ext = true; S.kind = "sky"; }
     if (Math.max(...lineage(id).map(x => GEN[x])) > gens()) S.gens = S.cutGens = 9;
     if (!lineage(id).includes(S.root) || P[id].sib) S.root = "root";
-    render(true); fit(); FT.markSelected(id);
+    S.open = holds(id); told(); render(true); fit(); FT.markSelected(id); if (!cells[id]) return;
     if (S.kind === "sky") {   /* show the whole line */
-      held = id; trace(); const xy = way(id).map(i => cells[i].querySelector(".halo")).map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]), [x0, x1, y0, y1] = [0, 1].flatMap(j => [Math.min(...xy.map(p => p[j])), Math.max(...xy.map(p => p[j]))]);
+      held = id; trace(); if (S.open) { const c = cells[id].querySelector(".halo"), k = Math.max(pz.k, .9); pz.go(k, innerWidth / 2 - c.getAttribute("cx") * k, innerHeight / 2 - c.getAttribute("cy") * k); rest = false; return; } const xy = way(id).map(i => cells[i].querySelector(".halo")).map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]), [x0, x1, y0, y1] = [0, 1].flatMap(j => [Math.min(...xy.map(p => p[j])), Math.max(...xy.map(p => p[j]))]);
       const pad = phone() ? 56 : 110, k = Math.min(pz.home * (phone() ? 2.6 : 1.5), (innerWidth - 2 * pad) / Math.max(1, x1 - x0), (innerHeight - 2 * pad) / Math.max(1, y1 - y0)); pz.go(k, innerWidth / 2 - (x0 + x1) / 2 * k, innerHeight / 2 - (y0 + y1) / 2 * k); rest = false; return;
     }
     const b = cells[id].firstElementChild.getBBox(), k = Math.max(pz.home * (phone() ? 2.6 : 1.5), pz.k);
@@ -422,7 +518,7 @@
 
   svg.classList.add("open"); setTimeout(() => svg.classList.remove("open"), 3200);
   const mark = (r, c) => `<path d="${star(14, 10, r)}" fill="${c}"/>`;
-  FT.chart = {extend:on => { S.ext = on; if (on) S.kind = "sky"; if (!on && EXT.has(S.sel)) closePanel(); render(); }, S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => { if (!f) return fit(true); rest = false; pz.at(f, undefined, undefined, true); },
+  FT.chart = {extend:on => { S.ext = on; S.open = null; if (on) S.kind = "sky"; if (!on && EXT.has(S.sel)) closePanel(); render(); }, S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => { if (!f) return fit(true); rest = false; pz.at(f, undefined, undefined, true); },
     KEY:[[mark(9, SKY.self), "Documented"], [mark(6.5, SKY.self), "Probable"], [mark(4.5, SKY.self), "Possible"], ['<circle cx="14" cy="10" r="3.500" fill="none" stroke="#f4ecd0"/>', "Hypothesis"], [mark(8, SKY.tan), "Vorobyev"], [mark(8, SKY.green), "Mezisko, Kirkilevich"], [mark(8, SKY.blue), "Goldenberg, Rang"], [mark(8, SKY.pink), "Moskowitz, Trilling, Rozenbaum"]]};
   setup.tree = {
     show:() => render()

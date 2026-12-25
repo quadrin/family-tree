@@ -357,9 +357,6 @@ body[data-view=tree][data-chart=sky] #tip b{display:block;font:500 20px/1.2 var(
 /* star atlas: walk around the side */
 #walkBtn{display:none!important}body[data-view=tree][data-chart=sky] #walkBtn{display:grid!important}
 #kinBtn{display:none!important}body[data-view=tree][data-chart=sky] #kinBtn{display:grid!important}#bar #kinBtn[aria-pressed=true]{background:#f4ecd0;color:#14264a!important}
-/* the extended family: paler than the ancestors, so that the lines of descent stay clear */
-.web.ext{stroke-width:1.1;opacity:.42}#tree[data-kind=sky] .cell.ext :is(path,.idea){opacity:.72}#tree[data-kind=sky] .cell.ext text{fill:#c9cfd6}#tree[data-kind=sky] .cell.ext:is(:hover,:focus-visible,.sel,.on,.near) :is(path,text){opacity:1;fill-opacity:1}
-.web.ext:is(.on,.lit){stroke-width:4;opacity:1}
 #walk{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:14px;padding:5px 6px 5px 18px;border-radius:25px;background:#0f1d3c;border:1px solid #d8c99a55;color:#b9c2d8;font-size:14.5px;white-space:nowrap}
 body.walking[data-view=tree] #walk{display:flex;animation:rise .4s .9s both}#walk button{min-height:38px;padding:0 15px;border-radius:19px;background:#f4ecd0;color:#0c1730}
 .tube{opacity:0;pointer-events:none}.hoop{fill:#1a2f5c;fill-opacity:.2;stroke:#d8c99a;stroke-opacity:.5;stroke-width:1}.depth{fill:#f4ecd0;font-family:var(--serif);text-anchor:middle}
@@ -367,3 +364,16 @@ body.walking[data-view=tree] #walk{display:flex;animation:rise .4s .9s both}#wal
 #tree.walk .dome{fill-opacity:.6}#tree.walk .hers{opacity:0;pointer-events:none}#tree.walk .fig.sign{opacity:.3;transition:opacity .5s}#tree.walk.trace .fig.sign{opacity:.14}
 #tree.walk .cell.mute text{opacity:0}#tree.walk .cell.mute:is(.on,.sel,:hover,:focus-visible) text{opacity:1}
 @media (prefers-reduced-motion:reduce){body.walking[data-view=tree] #walk{animation:none}.dome,.band0,.hers,.depth,#tree .fig.sign,#tree[data-kind=sky] .cell text,#tree.swing :is(.cell text,.depth){transition:none!important}}
+
+/* the extended family: small constellations beside the ancestors, and one family opened */
+#crumb{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:24;color:#f4ecd0;display:grid;grid-template-columns:auto auto;column-gap:16px;align-items:center;padding:7px 20px 8px 8px;border-radius:26px;background:#0f1d3cee;border:1px solid #d8c99a66}
+#crumb button{grid-row:span 2;min-height:40px;padding:0 15px;border-radius:20px;background:#26417a;white-space:nowrap;font-size:14px}#crumb b{font:500 20px/1.15 var(--serif)}#crumb small{color:#c3cde4;font-size:13px}
+body:not([data-view=tree]) #crumb{display:none}body.opened[data-view=tree][data-chart=sky] #walkBtn{display:none!important}
+.knot{cursor:pointer;outline:0}.reach{fill:transparent}.glow{opacity:.1;stroke:transparent;transition:opacity .2s}.knot:hover .glow,.knot:focus-visible .glow{opacity:.3;stroke:#fff}
+.thread{fill:none;stroke-width:.9;opacity:.55}.stem{fill:none;stroke-width:1.2;stroke-dasharray:2 4;opacity:.65;pointer-events:none}
+.count{fill:#c3cde4;font:15px var(--sans);text-anchor:middle;paint-order:stroke;stroke:#14264a;stroke-width:4px;stroke-linejoin:round}
+.knots{transition:opacity .3s}#tree.trace .knots{opacity:.25}#tree.leaving>g{opacity:.25;transition:opacity .36s}
+.gen{fill:#9fb0d4;font:13.5px var(--sans)}#tree[data-kind=sky] .yrs{fill:#a9b7d6;font-family:var(--sans)}
+#tree.list .cell .reach{stroke:none}#tree.list .web.wed{opacity:.45}#tree[data-kind=sky] .cell.line text{font-weight:500}
+@media (max-width:820px){#crumb{top:60px;left:10px;right:10px;transform:none;grid-template-columns:auto 1fr;column-gap:12px}#crumb b{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media (prefers-reduced-motion:reduce){.glow,.knots,#tree.leaving>g{transition:none}}
