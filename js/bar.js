@@ -6,6 +6,7 @@
     const t = FT.chart, sky = t.S.kind === "sky"; let h = pick("View", VIEWS.map(v => [v, NAMES[v]]), view);
     if (view === "tree") {
       h += pick("Chart", Object.entries(t.KINDS), t.S.kind);
+      h += pick("People", [["0", "Ancestors"], ["1", "Extended family"]], t.S.ext ? "1" : "0");
       h += `<label class="sel">Generations<select data-k="Generations">${[3,4,5,6,7,8,9].map(n => `<option value="${n}" ${t.gens() === n ? "selected" : ""}>${n === 9 ? "All" : n}</option>`).join("")}</select></label><label class="sel">Evidence<select data-k="Evidence">${t.LEVELS.map(l => `<option value="${l.v}" ${l.v === t.S.level ? "selected" : ""}>${l.t}</option>`).join("")}</select></label>`;
       if (sky) h += `<div class="keys"><h2>Key</h2><ul>${t.KEY.map(([p, n]) => `<li><svg viewBox="0 0 28 20">${p}</svg>${n}</li>`).join("")}</ul></div>`;
     }
@@ -13,7 +14,7 @@
   }
   const shut = back => { if (sheet.hidden) return; sheet.hidden = true; mb.setAttribute("aria-expanded", false); back && mb.focus(); };
   mb.addEventListener("click", () => { if (!sheet.hidden) return shut(); draw(); sheet.hidden = false; mb.setAttribute("aria-expanded", true); sheet.querySelector("button").focus({preventScroll:true}); });
-  const act = (k, v) => { const t = FT.chart; if (k === "View") { closePanel(); go(v); } if (k === "Chart") t.S.kind = v; if (k === "Generations") t.S[t.S.kind === "cut" ? "cutGens" : "gens"] = +v; if (k === "Evidence") t.level(+v); if (k !== "View") t.render(); };
+  const act = (k, v) => { const t = FT.chart; if (k === "View") { closePanel(); go(v); } if (k === "Chart") { t.S.kind = v; if (v !== "sky") t.S.ext = false; } if (k === "People") return t.extend(v === "1"); if (k === "Generations") t.S[t.S.kind === "cut" ? "cutGens" : "gens"] = +v; if (k === "Evidence") t.level(+v); if (k !== "View") t.render(); };
   sheet.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const {k, v} = b.dataset; if (k === "help") { shut(); return guide(); } act(k, v); if (k === "View") return shut(); draw(); sheet.querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true}); });
   sheet.addEventListener("change", e => act(e.target.dataset.k, e.target.value));
   addEventListener("pointerdown", e => { if (!sheet.contains(e.target) && !mb.contains(e.target)) shut(); }, true);

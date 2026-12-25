@@ -11,6 +11,7 @@ Open `index.html`, or run `python3 -m http.server` in this folder and go to `htt
 | File | What it holds |
 |---|---|
 | `js/people.js` | Each person, with parents (`f`, `m`), evidence grade (`st`), dates, notes and records |
+| `js/relatives.js` | The extended family: everyone who is not an ancestor. The fields are the same as in `js/people.js` |
 | `js/records.js` | Places, record scans with highlight boxes (percent of the picture), events, the moves on the map (`FT.MOVES`) and summary chapters |
 | `js/bar.js`, `js/night.js` | The menu and search buttons; the night sky |
 | `js/tree.js` | The four charts, and the side view of the star atlas (`at3`, `pose`, `walk`) |
@@ -19,7 +20,11 @@ Open `index.html`, or run `python3 -m http.server` in this folder and go to `htt
 
 To add a portrait, put the picture in `img/people/` and add `photo:"img/people/name.jpg"` and a credit line, `pc:"…"`, to that person. The credit shows below the portrait. The star atlas shows no portraits: a click on a star opens the panel, where the portrait is in a gold ring with the parents, child and partner as stars. Remove the metadata from the picture first.
 
-Relatives who are not ancestors have `by` (the ancestor they belong to) and `rel` (how they are related). `kin` puts them in a person's Family tab.
+## Extended family
+
+The star atlas opens with the ancestors only. The button with two people, or **Menu → People → Extended family**, adds the relatives in `js/relatives.js`: brothers, sisters, cousins, the people they married, and the families of those people. The other charts show ancestors only.
+
+To add a relative, give them parents (`f`, `m`), or `sp` (the people they married), or `sibOf` (a brother or sister, when the parents are not in the tree). The site works out the generation and the relation, for example “First cousin twice removed”. Use `rel` only when it cannot. `st` is the grade of the link that joins the person to the tree. `kin` adds other people to the Family tab.
 
 ## Living people
 
