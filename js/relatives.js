@@ -19,7 +19,7 @@ alexK:{n:"Alexander Khesin", living:1, s:"M", st:"doc", line:"khar", sp:["elena"
 vadimV:{n:"Vadim", living:1, fate:"unknown", s:"M", st:"fam", line:"vor", sibOf:"pff"},
 garyG:{n:"Gary Goldenberg", living:1, s:"M", st:"fam", line:"gold", f:"pmf", m:"pmm", sp:["ninaG"]},
 ninaG:{n:"Nina Goldenberg", living:1, s:"F", st:"fam", line:"gold"},
-lewisG:{n:"Lewis Goldenberg", living:1, s:"M", st:"fam", line:"gold", f:"garyG"},
+lewisG:{n:"Lewis Goldenberg", living:1, s:"M", st:"fam", line:"gold", f:"garyG", m:"ninaG"},
 judiG:{n:"Judi Markowitz", v:"Judi Goldenberg", living:1, s:"F", st:"fam", line:"gold", f:"pmf", m:"pmm", sp:["glenMa"]},
 glenMa:{n:"Glen Markowitz", living:1, s:"M", st:"doc", line:"gold"},
 sammyMa:{n:"Sammy Markowitz", living:1, s:"M", st:"doc", line:"gold", f:"glenMa", m:"judiG"},
