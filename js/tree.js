@@ -167,7 +167,7 @@
   /* the extended family of the people on the chart: follow the links from person to person, within the evidence and the generations */
   function wider(from){
     if (!S.ext) return []; const seen = new Set(from.map(n => n.id)), go = [...seen], out = [];
-    while (go.length) { const i = go.shift(), p = P[i]; for (const k of [...(KIDS[i] || []), p.f, p.m, ...(WED[i] || []), ...(SIB[i] || [])]) if (k && EXT.has(k) && !seen.has(k) && shown(k) && GEN[k] <= gens()) { seen.add(k); go.push(k); out.push({id:k, d:Math.max(0, GEN[k] - GEN[S.root]), kids:[]}); } }
+    while (go.length) { const i = go.shift(), p = P[i]; for (const k of [...(KIDS[i] || []), p.f, p.m, ...(WED[i] || []), ...(SIB[i] || []), ...(GRAND[i] || [])]) if (k && EXT.has(k) && !seen.has(k) && shown(k) && GEN[k] <= gens()) { seen.add(k); go.push(k); out.push({id:k, d:Math.max(0, GEN[k] - GEN[S.root]), kids:[]}); } }
     return out;
   }
   function sky(tree){
@@ -177,7 +177,7 @@
     for (const id of [...fam.sibs, ...fam.half]) { tie(find(id), find(P[id].f)); tie(find(id), find(P[id].m)); } if (fam.wife) tie(find(fam.wife), find("pf")); if (fam.husband) tie(find(fam.husband), find("pm"));
     /* a relative has one line up, to the parent who joins them to the tree, so that a large family does not become a net */
     { const at = new Map(every.map(n => [n.id, n])), done = new Set(), wed = (a, b) => { const k = [a, b].sort().join(); if (!done.has(k) && at.has(a) && at.has(b)) { done.add(k); tie(at.get(a), at.get(b)); } };
-      for (const n of every) if (EXT.has(n.id)) { const p = P[n.id], [a, b] = EXT.has(p.m) && at.has(p.m) && (WED[p.f] || []).length > 1 ? [p.m, p.f] : [p.f, p.m]; tie(n, at.get(a) || at.get(b)); if (p.sibOf) tie(n, at.get(p.sibOf)); for (const w of WED[n.id] || []) wed(n.id, w); }
+      for (const n of every) if (EXT.has(n.id)) { const p = P[n.id], [a, b] = EXT.has(p.m) && at.has(p.m) && (WED[p.f] || []).length > 1 ? [p.m, p.f] : [p.f, p.m]; tie(n, at.get(a) || at.get(b)); if (p.sibOf) tie(n, at.get(p.sibOf)); if (p.gp) tie(n, at.get(p.gp)); for (const w of WED[n.id] || []) wed(n.id, w); }
     }
     const R = Math.max(300, 640 * Math.sqrt(every.length / 86)), hole = R * .2, u = R / 640, out = R + 14 + 58 * u, at = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
     const where = settle(every, links, R, hole); for (const n of every) [n.x, n.y] = where[n.id];
