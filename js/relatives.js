@@ -3,7 +3,7 @@
      sp    the people this person married (one entry is enough, the site reads it in both directions)
      sibOf a brother or sister, for a person whose parents are not in the tree
    rel is only for a relation that the site cannot work out from f, m, sp and sibOf.
-   living:1 means a name and a relation, and nothing else. Add fate:"unknown" when it is not known if the person is living.
+   living:1 means a name and a relation, and nothing else, except birth details that the owner gave directly. Add fate:"unknown" when it is not known if the person is living.
    The grade (st) is for the link that joins the person to the tree. */
 Object.assign(FT.LINES, {bonk:{name:"Bonks · Meyerson · Veiner", q:"green", next:"A record of the marriage of Klara and Semyon would join this family to the tree."}});
 Object.assign(FT.P, {
@@ -11,6 +11,8 @@ Object.assign(FT.P, {
 /* ---------- close family ---------- */
 irinaD:{n:"Irina Dudarova", living:1, s:"F", st:"fam", line:"khar", f:"mikhail", m:"sofia"},
 asyaK:{n:"Asya Khesin", living:1, s:"F", st:"fam", line:"khar", m:"elena", rel:"Daughter of Elena"},
+gavinG:{n:"Gavin Grider", living:1, s:"M", st:"fam", line:"khar", m:"asyaK", b:"2014"},
+milesK:{n:"Miles", living:1, s:"M", st:"fam", line:"khar", m:"asyaK", b:"18 Jul 2022"},
 alexK:{n:"Alexander Khesin", living:1, s:"M", st:"doc", line:"khar", sp:["elena"], rel:"Stepfather of Max"},
 vadimV:{n:"Vadim", living:1, fate:"unknown", s:"M", st:"fam", line:"vor", sibOf:"pff"},
 
@@ -115,7 +117,7 @@ sarahS:{n:"Sarah Schnittman", v:"Married name Moskowitz", s:"F", st:"doc", line:
 claraM:{n:"Clara Moskowitz", v:"Haia, Claire; married name Aaron", s:"F", st:"doc", line:"iasiM", f:"abraham", m:"hannah", sp:["harryA"], yr:"b. 1904", b:"20 Apr 1904", bp:"Iași", bn:"Another record: 18 Aug 1905", note:"She married in Brooklyn on 21 Feb 1929.", rec:["Abraham’s naturalization petition, 1922","Brooklyn marriage certificate, 1929"]},
 harryA:{n:"Harry Aaron", v:"“Aaron Harry” on the marriage certificate", s:"M", st:"doc", line:"iasiM", yr:"b. c. 1903", b:"c. 1903", bp:"Lida, Russian Empire", occ:"Painter", note:"The husband of Clara. The order of his two names is not certain.", rec:["Brooklyn marriage certificate, 1929"]},
 arthurF:{n:"Arthur Fraade", v:"Born Shmuel Moskowitz; Arthur M. Fraade", s:"M", st:"doc", line:"iasiM", f:"abraham", m:"hannah", sp:["estelleF"], yr:"1913–1991", b:"8 Jan 1913", bp:"Iași", bn:"His father gave 1912", d:"1 Feb 1991", note:"He married Estelle Fraade in Brooklyn in 1940 and took her surname.", rec:["Abraham’s naturalization petition, 1922","Brooklyn marriage licence, 1940","Social Security application, 1942"]},
-estelleF:{n:"Estelle Fraade", living:1, fate:"unknown", s:"F", st:"doc", line:"iasiM"},
+estelleF:{n:"Estelle Fraade", s:"F", st:"doc", line:"iasiM", yr:"1913–2000", b:"21 Aug 1913", bp:"Arverne, New York", d:"8 Jun 2000", dp:"Scottsdale, Arizona", note:"The daughter of Max Fraade and May Harrison. She married Arthur in 1940, and he took her surname.", rec:["Brooklyn marriage licence, 1940","1950 census, Brooklyn","Social Security record (index)"]},
 maxineF:{n:"Maxine Fraade", living:1, fate:"unknown", s:"F", st:"fam", line:"iasiM", f:"arthurF", m:"estelleF"},
 amyF:{n:"Amy Fraade", living:1, fate:"unknown", s:"F", st:"fam", line:"iasiM", f:"arthurF", m:"estelleF"},
 zoeF:{n:"Zoe Fraade-Blanar", living:1, s:"F", st:"fam", line:"iasiM", m:"maxineF"},
@@ -177,15 +179,15 @@ suraRo:{n:"Sura Rozenbaum", v:"Maiden name unknown", s:"F", st:"doc", line:"mie"
 idaKr:{n:"Ida Krotenberg", v:"Born Chaja Rosenbaum", s:"F", st:"doc", line:"mie", f:"josel", m:"suraRo", sp:["samKr"], yr:"1894–1983", b:"6 Jun 1894", bp:"Warsaw", d:"October 1983", dp:"The Bronx", note:"She married Sam in Warsaw on 1 May 1915. She came to New York with her children on the Lapland on 27 Jan 1929.", rec:["Naturalization petition, 1941","Lapland manifest, 1929"]},
 samKr:{n:"Sam Krotenberg", v:"Szlama, Shlomo Zalman", s:"M", st:"doc", line:"mie", f:"herschKr", yr:"1894–1972", b:"21 May 1894", bp:"Warsaw", d:"December 1972", dp:"Brooklyn", occ:"Storekeeper", note:"He first came to New York in 1908, at 14. He went back to Warsaw, and came again in the 1920s.", rec:["Pretoria manifest, 1908","Pittsburgh manifest, 1925","Draft card, 1942"]},
 herschKr:{n:"Hersch Krotenberg", s:"M", st:"doc", line:"mie", pl:"Warsaw", note:"The father of Sam.", rec:["Pretoria manifest, 1908"]},
-fayKr:{n:"Fay Krotenberg", v:"Frajda, Freidel; married name Canal", s:"F", st:"doc", line:"mie", f:"samKr", m:"idaKr", yr:"1916–1999", b:"16 Mar 1916", bp:"Poland", d:"4 Nov 1999", note:"Her gravestone in Paramus, New Jersey, gives her father’s Hebrew name, Shlomo Zalman.", rec:["Gravestone, Beth-El Cemetery, Paramus"]},
-josephKr:{n:"Joseph Krotenberg", living:1, fate:"unknown", s:"M", st:"doc", line:"mie", f:"samKr", m:"idaKr"},
+fayKr:{n:"Fay Krotenberg", v:"Frajda, Freidel; married name Canal", s:"F", st:"doc", line:"mie", f:"samKr", m:"idaKr", yr:"1916–1999", b:"16 Mar 1916", bp:"Warsaw", d:"4 Nov 1999", note:"Her gravestone in Paramus, New Jersey, gives her father’s Hebrew name, Shlomo Zalman.", rec:["Gravestone, Beth-El Cemetery, Paramus"]},
+josephKr:{n:"Joseph Krotenberg", s:"M", st:"doc", line:"mie", f:"samKr", m:"idaKr", yr:"1917–1986", b:"16 Nov 1917", bp:"Warsaw", bn:"25 Oct 1917 in the Social Security record", d:"March 1986", dn:"Probable", note:"The elder son of Sam and Ida.", rec:["Lapland manifest, 1929","Ida’s naturalization petition, 1941","Social Security record (index)"]},
 mildredKr:{n:"Mildred Krotenberg", living:1, fate:"unknown", s:"F", st:"doc", line:"mie", f:"samKr", m:"idaKr", sp:["aaronKe"]},
 aaronKe:{n:"Aaron Kellner", living:1, fate:"unknown", s:"M", st:"prob", line:"mie"},
 irvingKr:{n:"Irving Krotenberg", living:1, fate:"unknown", s:"M", st:"doc", line:"mie", f:"samKr", m:"idaKr", sp:["florenceK"]},
 florenceK:{n:"Florence Kash", living:1, fate:"unknown", s:"F", st:"prob", line:"mie"},
 annaKr:{n:"Anna Krotenberg", living:1, fate:"unknown", s:"F", st:"doc", line:"mie", f:"samKr", m:"idaKr", sp:["davidRe"]},
 davidRe:{n:"David Reif", living:1, fate:"unknown", s:"M", st:"prob", line:"mie"},
-harrietKr:{n:"Harriet Krotenberg", living:1, fate:"unknown", s:"F", st:"doc", line:"mie", f:"samKr", m:"idaKr", sp:["mortonY"]},
+harrietKr:{n:"Harriet Krotenberg", s:"F", st:"doc", line:"mie", f:"samKr", m:"idaKr", sp:["mortonY"], v:"Harriet Edith; married name Yoss", yr:"1930–2004", b:"4 Jan 1930", bp:"The Bronx", bn:"4 Dec 1929 in the Social Security record", d:"4 Aug 2004", note:"The youngest child of Sam and Ida, and the only one born in America.", rec:["Ida’s naturalization petition, 1941","Social Security record (index)"]},
 mortonY:{n:"Morton Yoss", living:1, fate:"unknown", s:"M", st:"prob", line:"mie"},
 doraS:{n:"Dora Rozenbaum", v:"Married name Schultz", s:"F", st:"doc", line:"mie", f:"josel", m:"suraRo", pl:"Los Angeles", note:"Aaron’s obituary in 1964 calls her “Mrs. Dora Schultz of Los Angeles”. No other record of her has been found.", rec:["Aaron Rosenbaum’s obituary, 1964"]},
 suraRz:{n:"Sura Rozenbaum", s:"F", st:"doc", line:"mie", f:"szaja", m:"beylaR", yr:"b. c. 1808", b:"c. 1808", note:"A daughter of Szaja. She is a relative only if Szaja was Icek’s father, which is a hypothesis."},

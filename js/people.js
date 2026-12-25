@@ -1,6 +1,7 @@
 /* The people. Living people have a name and a place in the tree, and nothing else:
    no dates, places, notes or records. The same rule applies when it is not known
-   if a person is living (fate:"unknown"). sibs, half, wife and husband hold close
+   if a person is living (fate:"unknown"). The only exceptions are the birth details
+   that the owner gave directly for this site. sibs, half, wife and husband hold close
    family who are not ancestors. Grades: doc, fam, prob, poss, hyp (see STATUS).
    b and d are the dates of birth and death, bp and dp the places, bn and dn short notes.
    To add a portrait, put the picture in img/people/ and add photo:"img/people/name.jpg"
@@ -32,7 +33,7 @@ FT.LINES = {
 };
 
 FT.P = {
-root:{n:"Alex Kesin", living:1, st:"fam", line:"self", f:"pf", m:"pm", sibs:["simonK","josephK"], half:["elenaKJ","rainierKJ"]},
+root:{n:"Alex Kesin", living:1, st:"fam", line:"self", f:"pf", m:"pm", sibs:["simonK","josephK"], half:["elenaKJ","rainierKJ"], b:"8 Mar 2004", bp:"New York"},
 simonK:{n:"Simon Kesin", living:1, sib:1, s:"M", st:"fam", line:"self", f:"pf", m:"pm"},
 josephK:{n:"Joseph Kesin", living:1, sib:1, s:"M", st:"fam", line:"self", f:"pf", m:"pm"},
 elenaKJ:{n:"Elena Kesin-Jiang", living:1, sib:1, rel:"Half-sibling", st:"fam", line:"self", f:"pf", m:"nora"},

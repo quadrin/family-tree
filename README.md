@@ -30,7 +30,7 @@ To add a relative, give them parents (`f`, `m`), or `sp` (the people they marrie
 
 ## Living people
 
-Living people have a name and a place in the tree, and nothing else. The same rule applies to a person whose fate is not known. The one exception is the portrait of Sergei Vorobyev, which the owner chose to show. Do not add their dates, places, photos or records: the history of a public repository is public too.
+Living people have a name and a place in the tree, and nothing else. The same rule applies to a person whose fate is not known. There are two exceptions, both chosen by the owner: the portrait of Sergei Vorobyev, and the birth details (`b`, `bp`) that the owner gave directly for this site. Do not look up birth details of living people, and do not add their dates, places, photos or records from other sources: the history of a public repository is public too.
 
 ## Credits
 
