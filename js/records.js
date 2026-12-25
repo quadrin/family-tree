@@ -63,7 +63,7 @@ FT.EVENTS = [
  {y:1786,d:"About 1786",p:"przemysl",t:"Michel Rauch is born",x:"His age at death, 65, gives the year.",w:["michel"]},
  {y:1813,d:"1813",p:"miedzyrzec",t:"Feyga Michelowicz dies",x:"A widow, said to be 80.",w:["feyga"],g:"poss"},
  {y:1817,d:"November 1817",p:"przemysl",t:"Moses Rauch is born in house 253",w:["moses","michel","golde"],a:"b1817"},
- {y:1818,d:"December 1818",p:"przemysl",t:"Samuel Rang dies",x:"He may have been Mendel’s father.",w:["samuelR"],g:"poss"},
+ {y:1818,d:"December 1818",p:"przemysl",t:"Samuel Rang dies",x:"He was probably Mendel’s father.",w:["samuelR"],g:"prob"},
  {y:1826,d:"1826",p:"przemysl",t:"The Rangs and the Rauchs on one page",x:"Ribeka Rang is born in house 251 and Elias Rauch in house 242. Their families will marry a generation later.",w:["mendel","mindel","michel","golde"],a:"b1826",s:1},
  {y:1831,d:"18 June 1831",p:"przemysl",t:"Mendel Rang dies of cholera",x:"He was about 34 and died in house 243.",w:["mendel","mindel"],s:1},
  {y:1833,d:"9 January 1833",p:"miedzyrzec",t:"Beyla Bibergał dies, and her parents are named",x:"She dies a widow. Four days later Herszko and Leyzor Bibergał, probably her sons, declare the death, and the clerk writes down her parents: Josel and Ita. No line in the tree goes deeper with better evidence.",w:["beyla","joselI","ita","hersz"],a:"d1833",s:1},
