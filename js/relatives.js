@@ -17,8 +17,13 @@ gavinG:{n:"Gavin Grider", living:1, s:"M", st:"fam", line:"khar", m:"asyaK", b:"
 milesK:{n:"Miles", living:1, s:"M", st:"fam", line:"khar", m:"asyaK", b:"18 Jul 2022"},
 alexK:{n:"Alexander Khesin", living:1, s:"M", st:"doc", line:"khar", sp:["elena"], rel:"Stepfather of Max"},
 vadimV:{n:"Vadim", living:1, fate:"unknown", s:"M", st:"fam", line:"vor", sibOf:"pff"},
-garyG:{n:"Gary Goldenberg", living:1, s:"M", st:"fam", line:"gold", f:"pmf", m:"pmm"},
-judiG:{n:"Judi Markowitz", v:"Judi Goldenberg", living:1, s:"F", st:"fam", line:"gold", f:"pmf", m:"pmm"},
+garyG:{n:"Gary Goldenberg", living:1, s:"M", st:"fam", line:"gold", f:"pmf", m:"pmm", sp:["ninaG"]},
+ninaG:{n:"Nina Goldenberg", living:1, s:"F", st:"fam", line:"gold"},
+lewisG:{n:"Lewis Goldenberg", living:1, s:"M", st:"fam", line:"gold", f:"garyG", m:"ninaG"},
+judiG:{n:"Judi Markowitz", v:"Judi Goldenberg", living:1, s:"F", st:"fam", line:"gold", f:"pmf", m:"pmm", sp:["glenMa"]},
+glenMa:{n:"Glen Markowitz", living:1, s:"M", st:"doc", line:"gold"},
+sammyMa:{n:"Sammy Markowitz", living:1, s:"M", st:"doc", line:"gold", f:"glenMa", m:"judiG"},
+davidMa:{n:"David Markowitz", living:1, s:"M", st:"doc", line:"gold", f:"glenMa", m:"judiG"},
 
 /* ---------- Goldenberg ---------- */
 normanG:{n:"Norman Goldenberg", s:"M", st:"doc", line:"gold", f:"louis", m:"frances", sp:["millieL"], yr:"1930–2010", b:"22 Mar 1930", bp:"The Bronx", d:"1 Feb 2010", dp:"Las Vegas", occ:"Shopkeeper", note:"He was the older brother of Bernard. With Millie he had one of the first cell-phone stores in the country, in the 1980s. They moved to Las Vegas in 1994.", rec:["Obituary, February 2010"]},
