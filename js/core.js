@@ -30,10 +30,23 @@ const spouse = id => { if (EXT.has(id)) return WED[id]?.[0]; const c = P[childOf
 const child = id => EXT.has(id) ? KIDS[id]?.[0] : childOf[id];
 const ORD = ["", "", "2nd ", "3rd ", "4th ", "5th ", "6th ", "7th ", "8th "], up1 = s => s[0].toUpperCase() + s.slice(1);
 const great = (n, base) => n < 1 ? base : n === 1 ? "great-" + base : ORD[n] + "great-" + base;
+/* A record may name one parent and only suggest the other. Keep those grades on the child. */
+function parentGrade(child, parent){
+  const p = P[child];
+  return STATUS[p.f === parent ? p.fSt : p.m === parent ? p.mSt : undefined];
+}
+const qualified = (label, grade) => grade?.lv ? grade.label + " " + label.toLowerCase() : label;
 /* the nearest ancestor that this person descends from: g generations above Alex, k above the person */
 function meets(id, k = 1){
   const p = P[id]; let best = null; if (P[p.sibOf] && !EXT.has(p.sibOf)) return {g:GEN[p.sibOf] + 1, k};
-  for (const [a, other] of [[p.f, p.m], [p.m, p.f]]) { if (!a) continue; const m = childOf[a] ? {g:GEN[a], k, half:!!other && EXT.has(other)} : EXT.has(a) ? meets(a, k + 1) : null; if (m && (!best || m.k < best.k)) best = m; }
+  for (const [a, other] of [[p.f, p.m], [p.m, p.f]]) {
+    if (!a) continue;
+    const m = childOf[a] ? {g:GEN[a], k, half:!!other && EXT.has(other)} : EXT.has(a) ? meets(a, k + 1) : null;
+    if (!m) continue;
+    const grade = parentGrade(id, a);
+    if (grade && grade.lv > (m.grade?.lv || 0)) m.grade = grade;
+    if (!best || m.k < best.k) best = m;
+  }
   return best;
 }
 function relative(id){
@@ -41,7 +54,7 @@ function relative(id){
   if (m) {
     const {g, k, half} = m, far = Math.abs(g - k), deg = Math.min(g, k) - 1;
     const t = k === 1 ? great(g - 2, sex("aunt", "uncle")) : ["", "first", "second", "third", "fourth", "fifth", "sixth"][deg] + " cousin" + (far ? ["", " once", " twice"][far] || ` ${far} times` : "") + (far ? " removed" : "");
-    return up1((half ? "half " : "") + t);
+    return qualified(up1((half ? "half " : "") + t), m.grade);
   }
   const mate = (WED[id] || []).find(i => !EXT.has(i) || meets(i)); if (mate) return sex("Wife", "Husband") + " of " + P[mate].n;
   /* a line that joins by marriage: count up from the person who married in */
@@ -71,7 +84,7 @@ function plate(id){
   const p = P[id], sp = P[spouse(id)], apart = p.wife || p.husband || sp?.wife || sp?.husband, near = [[p.f, 17, 20, "Father"], [p.m, 83, 20, "Mother"], [child(id), 17, 74, "Child"], [spouse(id), 83, 74, apart ? "Other parent" : "Partner"]].filter(([i]) => i && P[i]);
   return `<div class="plate${near.length ? "" : " alone"}">${near.length ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${near.map(([i, x, y]) => `<path d="M50 50L${x} ${y}" stroke="${skyColour(i)}"${STATUS[P[i].st].lv > 1 || STATUS[p.st].lv > 1 ? ' stroke-dasharray="3 5"' : ""}/>`).join("")}</svg>` : ""}
     ${avatar(p, p.photo ? "big photo" : "big")}
-    ${near.map(([i, x, y, how]) => `<button data-person="${i}" style="left:${x}%;top:${y}%"><b>${esc(P[i].n.split(" ")[0])}</b>${starIcon(skyColour(i), MAG[P[i].st])}<small>${how}</small></button>`).join("")}</div>${p.photo ? `<p class="pcred">Photo: ${esc(p.pc)}</p>` : ""}`;
+    ${near.map(([i, x, y, how]) => `<button data-person="${i}" style="left:${x}%;top:${y}%"><b>${esc(P[i].n.split(" ")[0])}</b>${starIcon(skyColour(i), MAG[P[i].st])}<small>${how}${(parentGrade(id, i) || parentGrade(i, id))?.lv ? "?" : ""}</small></button>`).join("")}</div>${p.photo ? `<p class="pcred">Photo: ${esc(p.pc)}</p>` : ""}`;
 }
 const personRow = (id, sub) => `<button class="row" data-person="${id}">${avatar(P[id])}<span><b>${esc(P[id].n)}</b><small>${esc(sub ?? [relation(id), P[id].yr].filter(Boolean).join(" · "))}</small></span></button>`;
 
@@ -182,16 +195,26 @@ function moreFamily(id){
   const row = (i, how, weak) => personRow(i, [up1(how), weak.lv ? weak.label.toLowerCase() : "", P[i].yr].filter(Boolean).join(" · ")), 
     /* a grade is for the link to the tree, so a row shows it only for that link */
     born = i => !STEP[i] || SIB[i] || [P[i].f, P[i].m].includes(STEP[i]), grade = i => born(i) ? STATUS[P[i].st] : STATUS.doc, weaker = i => grade(i).lv > grade(id).lv || !mine ? grade(i) : grade(id);
+  // A shared parent with direct evidence establishes the sibling link on its own.
+  const siblingGrade = b => {
+    for (const a of [p.f, p.m]) if (a && (P[b].f === a || P[b].m === a)) {
+      const left = parentGrade(id, a), right = parentGrade(b, a);
+      if ((left || right) && !(left || grade(id)).lv && !(right || grade(b)).lv) return STATUS.doc;
+    }
+    return weaker(b);
+  };
   return [...far(WED[id]).map(w => row(w, "married, or the other parent", STEP[w] === id ? STATUS[P[w].st] : STEP[id] === w ? STATUS[p.st] : STATUS.doc)),
-    ...sibs.map(b => { const q = P[b], half = p.f && q.f && p.f !== q.f || p.m && q.m && p.m !== q.m; return row(b, (half ? "half-" : "") + (q.s === "F" ? "sister" : "brother"), weaker(b)); }),
-    ...far(KIDS[id]).map(c => row(c, P[c].s === "F" ? "daughter" : "son", grade(c))),
+    ...sibs.map(b => { const q = P[b], half = p.f && q.f && p.f !== q.f || p.m && q.m && p.m !== q.m; return row(b, (half ? "half-" : "") + (q.s === "F" ? "sister" : "brother"), siblingGrade(b)); }),
+    ...far(KIDS[id]).map(c => row(c, P[c].s === "F" ? "daughter" : "son", parentGrade(c, id) || grade(c))),
     ...far(p.gp ? [p.gp] : []).map(c => row(c, P[c].s === "F" ? "grandmother" : "grandfather", STATUS.doc)),
     ...far(GRAND[id]).map(c => row(c, "grandchild", STATUS[P[c].st]))];
 }
 function familyHTML(id){
   const p = P[id], sp = EXT.has(id) ? null : spouse(id), out = [];
-  if (p.f) out.push(personRow(p.f, "Father" + (P[p.f].st === "doc" || P[p.f].living ? "" : " · " + STATUS[P[p.f].st].label.toLowerCase())));
-  if (p.m) out.push(personRow(p.m, "Mother" + (P[p.m].st === "doc" || P[p.m].living ? "" : " · " + STATUS[P[p.m].st].label.toLowerCase())));
+  for (const [i, label] of [[p.f, "Father"], [p.m, "Mother"]]) if (i) {
+    const grade = parentGrade(id, i) || (P[i].living ? STATUS.doc : STATUS[P[i].st]);
+    out.push(personRow(i, label + (grade.lv ? " · " + grade.label.toLowerCase() : "")));
+  }
   if (sp) out.push(personRow(sp, p.wife || p.husband || P[sp].wife || P[sp].husband ? "The other parent" : "Married, or the other parent"));
   if (childOf[id]) out.push(personRow(childOf[id], "Child in this tree"));
   const {sibs, half, wife, husband} = KIN, inHalf = half.includes(id), full = ["root", ...sibs];
