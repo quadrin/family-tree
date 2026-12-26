@@ -93,6 +93,7 @@ FT.EVENTS = [
  {y:1885,d:"12 February 1885",p:"griva",t:"Shaul Shmerel Mezisko marries Elka Kirkilevich",x:"He came from the Vilkomir district of Lithuania. About five years later they cross the river to Dvinsk.",w:["shmerel","elka","orel","mikhelK"],a:"g1885",s:1},
  {y:1886,d:"June 1886",p:"manhattan",t:"William Goldenberg lands in New York",x:"He is seventeen, and the first person in this tree to cross.",w:["williamg"],s:1},
  {y:1888,d:"4 September 1888",p:"miedzyrzec",t:"Marja Rozenbaum is born",w:["mary","josel","gitla"],a:"b1888",g:"prob"},
+ {y:1889,d:"24 September 1889",p:"griva",t:"Abram-Israel Mezisko is born in Griva",x:"The register gives 12 September in the Julian calendar. He later used the name Abraham Moses in New York.",w:["abrahamMo","shmerel","elka"]},
  {y:1891,d:"17 November 1891",p:"dvinsk",t:"Aron Mezisko is born",x:"He is named for his grandfather Orel.",w:["shmerel","elka"],a:"b1891"},
  {y:1891,d:"13 December 1891",p:"manhattan",t:"William Goldenberg marries Anna Vogel",x:"The marriage names both sets of parents.",w:["williamg","annav","ussia","nettie","benj","frieda"]},
  {y:1891,d:"1891",p:"raguva",t:"Beyla Mezisko is listed as a widow",x:"The family was registered in Raguva under household 124.",w:["beylaM","orel"]},
@@ -108,6 +109,7 @@ FT.EVENTS = [
  {y:1906,d:"29 April 1906",p:"iasi",t:"Simon Moskowitz is born",w:["simon","abraham","hannah"]},
  {y:1907,d:"1907",p:"griva",t:"Mikhel Kirkilevich is on the voter list",w:["mikhelK"]},
  {y:1908,d:"1908",p:"przemysl",t:"Chane Rang dies",w:["chane"]},
+ {y:1909,d:"April 1909",p:"griva",t:"Israel Kirkilevich marries Gena Sneg",x:"The groom was 32 and the bride 26. The register names their fathers as Mikhel and Iosel Hirsh. Israel was probably Elka’s brother.",w:["israelK","genaS"]},
  {y:1910,d:"3/16 June 1910",p:"warsaw",t:"Bessie Trilling is born",x:"This is the date in the Warsaw act. American records give 10 March.",w:["bessie","david","mary"]},
  {y:1913,d:"February 1913",p:"manhattan",t:"Abraham Moskowitz arrives on the SS New York",x:"He leaves Hannah and the children in Iași. The war keeps them apart for eight years.",w:["abraham"]},
  {y:1914,d:"25 February 1914",p:"manhattan",t:"A nephew arrives from Iași",x:"Isidor Itzkowicz gives his destination as “uncle Wilhelm Goldenberg, 124 Delancey Street”.",w:["williamg"],a:"lincoln",s:1},
@@ -156,7 +158,7 @@ FT.MOVES = [
  {id:"moskowitz", from:"iasi", to:"manhattan", y:1913, d:"1913 and 1921", c:"iasiM", w:["abraham","hannah","simon"], x:"Abraham lands in February 1913. The war keeps the family apart, and Hannah and the children land on 3 January 1921."},
  {id:"goldenberg", from:"iasi", to:"manhattan", y:1886, d:"1886", c:"gold", w:["williamg"], x:"William is seventeen, and the first person in this tree to cross. The birth certificate of his first child says that he was born in Iași.", g:"prob"},
  {id:"raguva", from:"raguva", to:"griva", y:1885, d:"by 1885", c:"khar", w:["shmerel"], x:"He came from the Vilkomir district and marries in Griva in 1885."},
- {id:"dvinsk", from:"griva", to:"dvinsk", y:1890, d:"about 1890", c:"khar", w:["shmerel","elka"], x:"They cross the river to Dvinsk."},
+ {id:"dvinsk", from:"griva", to:"dvinsk", y:1890, d:"about 1890", c:"khar", w:["shmerel","elka","abrahamMo"], x:"Shmerel, Elka and their son Abram-Israel cross the river to Dvinsk."},
  {id:"kharkiv", from:"dvinsk", to:"kharkiv", y:1918, d:"by 1918", c:"khar", w:["shmerel","elka","yevsei"], x:"Shevel-Shmerel dies in Kharkiv in December 1918. The record shows when the family had reached the city.", g:"prob"},
  {id:"warsaw", from:"miedzyrzec", to:"warsaw", y:1905, d:"by 1910", c:"mie", w:["mary"], x:"Mary is born in Międzyrzec in 1888. Her daughter Bessie is born in Warsaw in 1910.", g:"prob"},
  {id:"la", from:"manhattan", to:"la", y:1950, d:"by 1950", c:"war", w:["david","mary"], x:"The April 1950 census finds them in Los Angeles."}
@@ -176,7 +178,7 @@ FT.CHAPTERS = [
  {t:"Two banks of the Daugava", y:"Griva and Dvinsk, 1862–1918", b:[
   "map:raguva,jakobstadt,griva,dvinsk",
   "Griva and Dvinsk faced each other across a river and belonged to different provinces. [[elka|Elka Kirkilevich]] was born on the Griva side in 1862. Her grandfather [[leibK|Leib]], a butcher, had come from the Jakobstadt community and died in Griva at 82.^d1882",
-  "Elka married [[shmerel|Shaul Shmerel Mezisko]], a tailor whose family was registered in the Lithuanian town of Raguva.^g1885 They crossed to Dvinsk about 1890. A son was named Aron for his dead grandfather [[orel|Orel]],^b1891 and in 1898 came Ovsei-Leiba.^b1898",
+  "Elka married [[shmerel|Shaul Shmerel Mezisko]], a tailor whose family was registered in the Lithuanian town of Raguva.^g1885 In September 1889 a clerk in Griva recorded the birth of their son [[abrahamMo|Abram-Israel]], later Abraham Moses in New York. The family crossed to Dvinsk about 1890. They named their next son Aron for his grandfather [[orel|Orel]].^b1891 Ovsei-Leiba followed in 1898.^b1898",
   "By December 1918 the family was far to the south. Shevel-Shmerel died that month in Kharkiv, still described as a townsman of Dvinsk.^d1918 In January 1924 a [[yevsei|Yevsei S. Mezisko]] married in the same city. The evidence that he was Ovsei-Leiba is strong. It is still indirect, and everything on this bank of the tree rests on it."]},
  {t:"Uncle Wilhelm, 124 Delancey Street", y:"Iași and New York, 1886–1914", b:[
   "[[williamg|William Goldenberg]] was seventeen when he landed in New York in 1886. For years the only thing known of his origin was “Romania”.",
@@ -189,6 +191,8 @@ FT.CHAPTERS = [
   "The elder girl was Basza, later [[bessie|Bessie]]. American papers disagree about when she was born, and so does this one. She came to New York in 1921 and kept books. In March 1938 she married [[simon|Simon Moskowitz]] on Boston Road in the Bronx, and their licence set down the names of all four parents.^licence",
   "She died in October 2016, aged 106. Five generations before her, on her mother’s side, stand Josel and Ita."]},
  {t:"What is not known", y:"December 2026", b:[
-  "Three gaps matter most. [[hannah|Hannah Strul]]’s parents are not proven: a girl born in Iași in June 1879 is a possible match, and one 1875 act has not been read. Kharkiv marriage act 91 of 1924 would settle who [[yevsei|Yevsei]]’s parents were. [[icek|Icek Rozenbaum]]’s death act of 1866 is on microfilm and would name his parents.",
+  "We still lack a record naming [[hannah|Hannah Strul]]’s parents. A congregation in Lakeland, Florida, commemorated a Hannah Moskowitz in the week of 7–13 Tevet. If the notice refers to her, that week offers a clue to her death date and the search for her grave.",
+  "The marriage of [[israelK|Israel Kirkilevich]] and [[genaS|Gena Sneg]] names his father as Mikhel. The University of Latvia gives his mother as Pese. The missing Griva birth books leave his place in [[elka|Elka]]’s family uncertain.",
+  "In Kharkiv, the 1924 marriage record could identify [[yevsei|Yevsei]]’s parents. The 1866 death record for [[icek|Icek Rozenbaum]] survives on microfilm and may name his parents too.",
   "The chart keeps these doubts in view. A solid cell has a record behind it. A paler cell is probable. A hatched cell is only possible, and a dashed one is an idea that no record supports yet."]}
 ];

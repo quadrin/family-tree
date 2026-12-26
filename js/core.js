@@ -17,13 +17,14 @@ const KIN = {sibs:P.root.sibs || [], half:P.root.half || [], wife:P.pf.wife, hus
 for (const b of [...KIN.sibs, ...KIN.half]) GEN[b] = 0;
 for (const i of [KIN.wife, KIN.husband]) if (i) GEN[i] = 1;
 /* the extended family: everyone else. KIDS and WED read the links of people.js and relatives.js in both directions. */
-const EXT = new Set(Object.keys(P).filter(i => !(i in GEN))), KIDS = {}, WED = {}, SIB = {}, GRAND = {}, STEP = {};
+const EXT = new Set(Object.keys(P).filter(i => !(i in GEN))), KIDS = {}, WED = {}, SIB = {}, GRAND = {}, GREAT_GRAND = {}, STEP = {};
+const grandparents = p => p.gp ? [].concat(p.gp) : [];
 {
   const put = (o, a, b) => { const l = o[a] ??= []; l.includes(b) || l.push(b); };
-  for (const i in P) { const p = P[i]; for (const k of ["f", "m"]) if (p[k]) put(KIDS, p[k], i); if (p.f && p.m) { put(WED, p.f, p.m); put(WED, p.m, p.f); } for (const s of p.sp || []) { put(WED, i, s); put(WED, s, i); } if (p.sibOf) { put(SIB, i, p.sibOf); put(SIB, p.sibOf, i); } if (p.gp) put(GRAND, p.gp, i); }
+  for (const i in P) { const p = P[i]; for (const k of ["f", "m"]) if (p[k]) put(KIDS, p[k], i); if (p.f && p.m) { put(WED, p.f, p.m); put(WED, p.m, p.f); } for (const s of p.sp || []) { put(WED, i, s); put(WED, s, i); } if (p.sibOf) { put(SIB, i, p.sibOf); put(SIB, p.sibOf, i); } for (const gp of grandparents(p)) put(GRAND, gp, i); if (p.ggp) put(GREAT_GRAND, p.ggp, i); }
   /* STEP: the next person on the way back to an ancestor. A generation is counted from Alex, as it is for the ancestors. */
   const go = Object.keys(childOf);
-  while (go.length) { const i = go.shift(), p = P[i]; for (const [l, d] of [[KIDS[i], -1], [[p.f, p.m], 1], [WED[i], 0], [SIB[i], 0], [GRAND[i], -2]]) for (const k of l || []) if (k && EXT.has(k) && !(k in STEP)) { STEP[k] = i; GEN[k] = GEN[i] + d; go.push(k); } }
+  while (go.length) { const i = go.shift(), p = P[i]; for (const [l, d] of [[KIDS[i], -1], [[p.f, p.m], 1], [WED[i], 0], [SIB[i], 0], [GRAND[i], -2], [GREAT_GRAND[i], -3]]) for (const k of l || []) if (k && EXT.has(k) && !(k in STEP)) { STEP[k] = i; GEN[k] = GEN[i] + d; go.push(k); } }
 }
 const lineage = id => { const out = []; for (let c = id; c; c = STEP[c] || childOf[c]) out.unshift(c); return out; };
 const spouse = id => { if (EXT.has(id)) return WED[id]?.[0]; const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
@@ -206,8 +207,10 @@ function moreFamily(id){
   return [...far(WED[id]).map(w => row(w, "married, or the other parent", STEP[w] === id ? STATUS[P[w].st] : STEP[id] === w ? STATUS[p.st] : STATUS.doc)),
     ...sibs.map(b => { const q = P[b], half = p.f && q.f && p.f !== q.f || p.m && q.m && p.m !== q.m; return row(b, (half ? "half-" : "") + (q.s === "F" ? "sister" : "brother"), siblingGrade(b)); }),
     ...far(KIDS[id]).map(c => row(c, P[c].s === "F" ? "daughter" : "son", parentGrade(c, id) || grade(c))),
-    ...far(p.gp ? [p.gp] : []).map(c => row(c, P[c].s === "F" ? "grandmother" : "grandfather", STATUS.doc)),
-    ...far(GRAND[id]).map(c => row(c, "grandchild", STATUS[P[c].st]))];
+    ...far(grandparents(p)).map(c => row(c, P[c].s === "F" ? "grandmother" : "grandfather", STATUS[p.st])),
+    ...far(GRAND[id]).map(c => row(c, "grandchild", STATUS[P[c].st])),
+    ...far(p.ggp ? [p.ggp] : []).map(c => row(c, P[c].s === "F" ? "great-grandmother" : "great-grandfather", STATUS[p.st])),
+    ...far(GREAT_GRAND[id]).map(c => row(c, "great-grandchild", STATUS[P[c].st]))];
 }
 function familyHTML(id){
   const p = P[id], sp = EXT.has(id) ? null : spouse(id), out = [];
