@@ -36,7 +36,7 @@ function parentGrade(child, parent){
   const p = P[child];
   return STATUS[p.f === parent ? p.fSt : p.m === parent ? p.mSt : undefined];
 }
-const qualified = (label, grade) => grade?.lv ? grade.label + " " + label.toLowerCase() : label;
+const qualified = (label, grade) => grade?.lv ? (grade === STATUS.hyp ? "Hypothetical" : grade.label) + " " + label.toLowerCase() : label;
 /* the nearest ancestor that this person descends from: g generations above Alex, k above the person */
 function meets(id, k = 1){
   const p = P[id]; let best = null; if (P[p.sibOf] && !EXT.has(p.sibOf)) return {g:GEN[p.sibOf] + 1, k};
@@ -44,6 +44,8 @@ function meets(id, k = 1){
     if (!a) continue;
     const m = childOf[a] ? {g:GEN[a], k, half:!!other && EXT.has(other)} : EXT.has(a) ? meets(a, k + 1) : null;
     if (!m) continue;
+    // A documented household may join the direct line through a hypothetical ancestor.
+    if (childOf[a] && P[a].st === "hyp") m.grade = STATUS.hyp;
     const grade = parentGrade(id, a);
     if (grade && grade.lv > (m.grade?.lv || 0)) m.grade = grade;
     if (!best || m.k < best.k) best = m;
@@ -163,6 +165,12 @@ function vitalsHTML(p){
   const cells = cell("Born", "b") + (p.living ? "" : cell("Died", "d"));
   return cells && `<dl class="vitals">${cells}</dl>`;
 }
+function sourceHTML(label){
+  const href = FT.SOURCE_LINKS[label];
+  return typeof href === "string" && href.startsWith("https://")
+    ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`
+    : esc(label);
+}
 function personHTML(id, tab){
   const p = P[id], line = LINES[p.line], st = STATUS[p.st];
   if (p.living) return `${panelHead(p.n)}<div class="who-is">${plate(id)}<h2>${esc(p.n)}</h2>${p.v ? `<p class="alt">${esc(p.v)}</p>` : ""}<p class="meta">${esc([relation(id), p.fate ? "" : "Living"].filter(Boolean).join(" · "))}</p>${vitalsHTML(p)}
@@ -178,7 +186,7 @@ function personHTML(id, tab){
       ${scans.length ? `<h3>Artifacts · ${scans.length}</h3><div class="strip">${scans.map(a => `<button data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}</button>`).join("")}</div>` : ""}
       ${evs.length ? `<h3>Life events</h3>${evs.map(e => eventHTML(e, id)).join("")}` : ""}`,
     family: () => familyHTML(id) + (p.fam ? `<h3>Others in the records</h3><p>${esc(p.fam)}</p>` : "") + (`<h3>${EXT.has(id) ? "The way back to " + esc(P.root.n.split(" ")[0]) : "Line of descent"}</h3>${lineage(id).reverse().slice(1).map(x => personRow(x)).join("")}`),
-    sources: () => (p.rec ? `<ul class="recs">${p.rec.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : `<p>No record of this person’s own has been found. The name comes from a relative’s record.</p>`)
+    sources: () => (p.rec ? `<ul class="recs">${p.rec.map(r => `<li>${sourceHTML(r)}</li>`).join("")}</ul>` : `<p>No record of this person’s own has been found. The name comes from a relative’s record.</p>`)
       + (scans.length ? `<h3>Scans</h3>${scans.map(a => `<button class="doc-l" data-scan="${a.id}"><img src="${thumb(a)}" alt="">${esc(a.t)}, ${a.y}</button>`).join("<br>")}` : ""),
     next: () => `<h3 style="margin-top:0">What would take this line further</h3><p class="story">${esc(line.next)}</p>`
   };
