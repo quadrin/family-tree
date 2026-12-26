@@ -294,7 +294,7 @@ function guide(){
     <h3>Walk around the side</h3><p>On the star atlas, the third button at the top left turns the sky. The atlas is flat only from the front: from the side, each generation is further back. Drag, or use the arrow keys, to turn it. “Back to the front” or Escape returns you to the flat atlas.</p>
     ${FT.skyNotes?.() ? `<h3>The twelve tribes</h3><p>${FT.skyNotes()}</p>` : ""}
     <h3>Empty slots</h3><p>In the fan chart, a thin dotted cell at the end of a line means that the parents are not known yet.</p>
-    <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 23 December 2026.</p>`, "guide");
+    <h3>Sources</h3><p>Civil and rabbinate registers of Przemyśl, Międzyrzec Podlaski, Warsaw, Iași, Griva, Dvinsk and Kharkiv; Lithuanian and Courland family lists; New York vital records, naturalizations and ship manifests; gravestones; and family knowledge. The credit for each portrait is below the portrait. Certificate numbers are covered in the scans. Research as of 25 December 2026.</p>`, "guide");
 }
 $("#helpBtn").addEventListener("click", guide);
 $("#logo").addEventListener("click", e => openMenu(e.currentTarget, [{t:"How to read this tree", f:guide}, {t:"Back to the start of the tree", f:() => { closePanel(); go("tree"); FT.centreOn("root"); }}, {t:"Read the summary", f:() => { closePanel(); go("summary"); }}], i => i.f()));
