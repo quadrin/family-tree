@@ -291,6 +291,8 @@
         let start = distance ? r : r + 1;
         for (let gap = 1; gap < distance; gap++) start = Math.max(start, free[col + gap] || 0);
         put(x, col + distance, start);
+        // A later branch must leave room for this line through each skipped column.
+        for (let gap = 1; gap < distance; gap++) free[col + gap] = pos.get(x).r + 1;
       }
     };
     put(root, 0, 0);
@@ -301,7 +303,7 @@
     for (const [i, j, how] of edges) { const [ax, ay] = at(i), [bx, by] = at(j);
       if (how === "wed" || how === "sib") line(i, j, `M${ax} ${ay}C${ax - 13} ${ay} ${bx - 13} ${by} ${bx} ${by}`, " wed");
       else if (narrow) line(i, j, `M${ax} ${ay + 8}V${by - 7}Q${ax} ${by} ${ax + 7} ${by}H${bx}`);
-      else { const t = steps[how] > 1 ? (X[pos.get(i).col + 1] ?? bx) - 24 : bx - 24, s = ax + long(i) + 6; line(i, j, ay === by ? `M${s} ${ay}H${bx}` : `M${s} ${ay}H${t - 7}Q${t} ${ay} ${t} ${ay + 7}V${by - 7}Q${t} ${by} ${t + 7} ${by}H${bx}`); } }
+      else { const t = steps[how] > 1 ? (X[pos.get(i).col + 1] ?? bx) - 32 : bx - 24, s = ax + long(i) + 6; line(i, j, ay === by ? `M${s} ${ay}H${bx}` : `M${s} ${ay}H${t - 7}Q${t} ${ay} ${t} ${ay + 7}V${by - 7}Q${t} ${by} ${t + 7} ${by}H${bx}`); } }
     for (const i of pos.keys()) { const [px, py] = at(i), big = !EXT.has(i), c = starCell(i, px, py, MAG[P[i].st] * (big ? .95 : .72), big ? F + 2 : F, P[i].n), t = c.querySelector("text"); c.prepend(el("rect", {x:px - 12, y:py - row / 2, width:long(i) + 12, height:row, class:"reach"})); c.classList.toggle("line", big); if (born(i)) el("tspan", {dx:7, "font-size":11.5, class:"yrs"}, t).textContent = born(i); }
     box = {x:-16, y:-40, w:W + 24, h:H + 20}; lay = {min:narrow ? .98 : .8};
     crumb(groupName(k), `${kin(n)} · ${relation(k)}`);
