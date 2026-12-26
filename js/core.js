@@ -24,7 +24,7 @@ const grandparents = p => p.gp ? [].concat(p.gp) : [];
   for (const i in P) { const p = P[i]; for (const k of ["f", "m"]) if (p[k]) put(KIDS, p[k], i); if (p.f && p.m) { put(WED, p.f, p.m); put(WED, p.m, p.f); } for (const s of p.sp || []) { put(WED, i, s); put(WED, s, i); } if (p.sibOf) { put(SIB, i, p.sibOf); put(SIB, p.sibOf, i); } for (const gp of grandparents(p)) put(GRAND, gp, i); if (p.ggp) put(GREAT_GRAND, p.ggp, i); }
   /* STEP: the next person on the way back to an ancestor. A generation is counted from Alex, as it is for the ancestors. */
   const go = Object.keys(childOf);
-  while (go.length) { const i = go.shift(), p = P[i]; for (const [l, d] of [[KIDS[i], -1], [[p.f, p.m], 1], [WED[i], 0], [SIB[i], 0], [GRAND[i], -2], [GREAT_GRAND[i], -3]]) for (const k of l || []) if (k && EXT.has(k) && !(k in STEP)) { STEP[k] = i; GEN[k] = GEN[i] + d; go.push(k); } }
+  while (go.length) { const i = go.shift(), p = P[i]; for (const [l, d] of [[KIDS[i], -1], [[p.f, p.m], 1], [WED[i], 0], [SIB[i], 0], [p.uncles, 1], [GRAND[i], -2], [GREAT_GRAND[i], -3]]) for (const k of l || []) if (k && EXT.has(k) && !(k in STEP)) { STEP[k] = i; GEN[k] = GEN[i] + d; go.push(k); } }
 }
 const lineage = id => { const out = []; for (let c = id; c; c = STEP[c] || childOf[c]) out.unshift(c); return out; };
 const spouse = id => { if (EXT.has(id)) return WED[id]?.[0]; const c = P[childOf[id]]; return c && (c.f === id ? c.m : c.f); };
@@ -240,7 +240,7 @@ function familyHTML(id){
   if (EXT.has(id)) out.push(...moreFamily(id));
   else {
     const more = moreFamily(id); if (more.length || p.kin) out.push(`<h3>${more.length ? "Extended family" : "Other relatives"}</h3>`, ...more);
-    for (const [k, how] of p.kin || []) if (![...(KIDS[p.f] || []), ...(KIDS[p.m] || [])].includes(k)) out.push(personRow(k, [how, P[k].yr].join(" · ")));
+    for (const [k, how] of p.kin || []) if (![...(KIDS[p.f] || []), ...(KIDS[p.m] || [])].includes(k)) out.push(personRow(k, [how, P[k].yr].filter(Boolean).join(" · ")));
   }
   return out.join("") + (p.f || p.m || p.living || EXT.has(id) ? "" : `<p class="meta">Parents not known yet.</p>`);
 }
