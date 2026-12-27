@@ -218,7 +218,7 @@
     return nest = {key, up, of, kids, list};
   }
   const holds = id => EXT.has(id) ? groups().of[id] ?? null : null;
-  const link = (i, c) => { const p = P[i]; return p.f === c || p.m === c ? "kid" : grandparents(p).includes(c) ? "grand" : p.ggp === c ? "greatGrand" : (WED[i] || []).includes(c) ? "wed" : "sib"; };
+  const link = (i, c) => { const p = P[i]; if (grandparents(P[c]).includes(i)) return "grandparent"; if (P[c].uncles?.includes(i)) return "uncle"; return p.f === c || p.m === c ? "kid" : grandparents(p).includes(c) ? "grand" : p.ggp === c ? "greatGrand" : (WED[i] || []).includes(c) ? "wed" : "sib"; };
   const poss = n => n + (/s$/.test(n) ? "’" : "’s");
   const groupName = k => poss(P[k].n) + " family";
   const crumb = (t, s) => { const c = $("#crumb"); c.hidden = !t; if (t) { c.querySelector("b").textContent = t; c.querySelector("small").textContent = s; } };
@@ -277,13 +277,18 @@
   /* One family, opened: a column for each generation, or on a phone a list that steps in at each generation. */
   function family(k){
     const {list, kids} = groups(), root = k, n = list[k].length, inn = new Set(list[k]), narrow = phone(), F = 15, row = narrow ? 29 : 24, IN = 26, web = el("g", {}, g); heart = root; svg.classList.add("list");
-    const born = i => P[i].living ? "" : P[i].yr || "", long = i => (EXT.has(i) ? 14 : 18) + P[i].n.length * F * (EXT.has(i) ? .475 : .54) + (born(i) ? 9 + born(i).length * 5.9 : 0);
-    const steps = {kid:1, grand:2, greatGrand:3, wed:0, sib:0};
-    const later = {kid:3, grand:4, greatGrand:5, wed:0, sib:2}, below = i => (kids[i] || []).filter(x => inn.has(x)).map(x => [x, link(x, i)]);
+    const stepsBack = i => ["uncle", "grandparent"].includes(link(i, STEP[i]));
+    const born = i => P[i].living ? "" : P[i].rel && STEP[i] && stepsBack(i) ? P[i].rel : P[i].yr || "", long = i => (EXT.has(i) ? 14 : 18) + P[i].n.length * F * (EXT.has(i) ? .475 : .54) + (born(i) ? 9 + born(i).length * 5.9 : 0);
+    const steps = {grandparent:-2, uncle:-1, kid:1, grand:2, greatGrand:3, wed:0, sib:0};
+    const later = {grandparent:7, uncle:6, kid:3, grand:4, greatGrand:5, wed:0, sib:2}, below = i => (kids[i] || []).filter(x => inn.has(x)).map(x => [x, link(x, i)]);
     const next = i => { const l = below(i); if (i === root && childOf[root]) l.push([childOf[root], "kid"]); return l.sort((a, b) => later[a[1]] - later[b[1]] || (b[0] === childOf[root]) - (a[0] === childOf[root]) || elder(a[0], b[0])); };
     const pos = new Map(), free = {}, edges = []; let all = 0;
     const put = (i, col, r0) => {
-      const r = narrow ? all++ : Math.max(r0, free[col] ?? 0); free[col] = r + 1; pos.set(i, {col, r});
+      // Leave the intervening column clear when a relative links back to a grandparent.
+      const skip = below(i).some(([, how]) => how === "grandparent");
+      const r = narrow ? all++ : Math.max(r0, free[col] ?? 0, skip ? free[col - 1] || 0 : 0);
+      if (skip && !narrow) free[col - 1] = r + 1;
+      free[col] = r + 1; pos.set(i, {col, r});
       for (const [x, how] of next(i)) {
         edges.push([i, x, how]);
         const distance = steps[how];
@@ -296,12 +301,15 @@
       }
     };
     put(root, 0, 0);
-    const cols = [...new Set([...pos.values()].map(p => p.col))].sort((a, b) => a - b), X = {}; let x = 0; for (const c of cols) { X[c] = narrow ? c * IN : x; x += 46 + Math.max(...[...pos].filter(([, p]) => p.col === c).map(([i]) => long(i))); }
+    const cols = [...new Set([...pos.values()].map(p => p.col))].sort((a, b) => a - b), X = {}; let x = 0; for (const c of cols) { X[c] = narrow ? Math.max(0, c) * IN : x; x += 46 + Math.max(...[...pos].filter(([, p]) => p.col === c).map(([i]) => long(i))); }
     const W = Math.max(...[...pos].map(([i, p]) => X[p.col] + long(i))), H = (Math.max(...[...pos.values()].map(p => p.r)) + 1) * row + 34;
     const at = i => { const p = pos.get(i); return [X[p.col], p.r * row]; }, line = (i, j, d, c = "") => bind(i, j, el("path", {d, stroke:skyColour(j), class:"web " + P[j].st + c}, web));
-    if (!narrow) for (const c of cols) if (c) el("text", {x:X[c] - 6, y:-25, class:"gen"}, g).textContent = ["", "Children", "Grandchildren", "Great-grandchildren"][c] || up1(great(c - 2, "grandchildren"));
+    if (!narrow) for (const c of cols) if (c) el("text", {x:X[c] - 6, y:-25, class:"gen"}, g).textContent = c < 0 ? "Earlier generation" : ["", "Children", "Grandchildren", "Great-grandchildren"][c] || up1(great(c - 2, "grandchildren"));
     for (const [i, j, how] of edges) { const [ax, ay] = at(i), [bx, by] = at(j);
-      if (how === "wed" || how === "sib") line(i, j, `M${ax} ${ay}C${ax - 13} ${ay} ${bx - 13} ${by} ${bx} ${by}`, " wed");
+      if (steps[how] < 0) {
+        if (narrow) line(i, j, `M${ax - 5} ${ay + 5}H${bx - 10}V${by}H${bx - 5}`);
+        else { const s = bx + long(j) + 6, t = ax - 20; line(i, j, `M${s} ${by}H${t}V${ay}H${ax}`); }
+      } else if (how === "wed" || how === "sib") line(i, j, `M${ax} ${ay}C${ax - 13} ${ay} ${bx - 13} ${by} ${bx} ${by}`, " wed");
       else if (narrow) line(i, j, `M${ax} ${ay + 8}V${by - 7}Q${ax} ${by} ${ax + 7} ${by}H${bx}`);
       else { const t = steps[how] > 1 ? (X[pos.get(i).col + 1] ?? bx) - 32 : bx - 24, s = ax + long(i) + 6; line(i, j, ay === by ? `M${s} ${ay}H${bx}` : `M${s} ${ay}H${t - 7}Q${t} ${ay} ${t} ${ay + 7}V${by - 7}Q${t} ${by} ${t + 7} ${by}H${bx}`); } }
     for (const i of pos.keys()) { const [px, py] = at(i), big = !EXT.has(i), c = starCell(i, px, py, MAG[P[i].st] * (big ? .95 : .72), big ? F + 2 : F, P[i].n), t = c.querySelector("text"); c.prepend(el("rect", {x:px - 12, y:py - row / 2, width:long(i) + 12, height:row, class:"reach"})); c.classList.toggle("line", big); if (born(i)) el("tspan", {dx:7, "font-size":11.5, class:"yrs"}, t).textContent = born(i); }
