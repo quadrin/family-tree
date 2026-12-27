@@ -277,8 +277,9 @@
   /* One family, opened: a column for each generation, or on a phone a list that steps in at each generation. */
   function family(k){
     const {list, kids} = groups(), root = k, n = list[k].length, inn = new Set(list[k]), narrow = phone(), F = 15, row = narrow ? 29 : 24, IN = 26, web = el("g", {}, g); heart = root; svg.classList.add("list");
-    const stepsBack = i => ["uncle", "grandparent"].includes(link(i, STEP[i]));
-    const born = i => P[i].living ? "" : P[i].rel && STEP[i] && stepsBack(i) ? P[i].rel : P[i].yr || "", long = i => (EXT.has(i) ? 14 : 18) + P[i].n.length * F * (EXT.has(i) ? .475 : .54) + (born(i) ? 9 + born(i).length * 5.9 : 0);
+    const olderRole = {uncle:"uncle", grandparent:"grandfather"};
+    const detail = i => { const via = STEP[i], role = via && olderRole[link(i, via)]; return role ? poss(P[via].n.split(" ")[0]) + " " + (P[i].s === "F" && role === "grandfather" ? "grandmother" : role) : P[i].yr || ""; };
+    const born = i => P[i].living ? "" : detail(i), long = i => (EXT.has(i) ? 14 : 18) + P[i].n.length * F * (EXT.has(i) ? .475 : .54) + (born(i) ? 9 + born(i).length * 5.9 : 0);
     const steps = {grandparent:-2, uncle:-1, kid:1, grand:2, greatGrand:3, wed:0, sib:0};
     const later = {grandparent:7, uncle:6, kid:3, grand:4, greatGrand:5, wed:0, sib:2}, below = i => (kids[i] || []).filter(x => inn.has(x)).map(x => [x, link(x, i)]);
     const next = i => { const l = below(i); if (i === root && childOf[root]) l.push([childOf[root], "kid"]); return l.sort((a, b) => later[a[1]] - later[b[1]] || (b[0] === childOf[root]) - (a[0] === childOf[root]) || elder(a[0], b[0])); };

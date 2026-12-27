@@ -243,8 +243,8 @@ function familyHTML(id){
   if (EXT.has(id)) out.push(...moreFamily(id));
   else {
     const more = moreFamily(id); if (more.length || p.kin) out.push(`<h3>${more.length ? "Extended family" : "Other relatives"}</h3>`, ...more);
-    for (const [k, how] of p.kin || []) if (![...(KIDS[p.f] || []), ...(KIDS[p.m] || [])].includes(k)) out.push(personRow(k, [how, P[k].yr].filter(Boolean).join(" · ")));
   }
+  for (const [k, how] of p.kin || []) if (![...(KIDS[p.f] || []), ...(KIDS[p.m] || [])].includes(k)) out.push(personRow(k, [how, P[k].yr].filter(Boolean).join(" · ")));
   return out.join("") + (p.f || p.m || p.living || EXT.has(id) ? "" : `<p class="meta">Parents not known yet.</p>`);
 }
 function openPerson(id, tab = "story"){ openPanel(personHTML(id, tab), "person-" + id); FT.markSelected(id); }
