@@ -204,13 +204,16 @@ function moreFamily(id){
   const row = (i, how, weak) => personRow(i, [up1(how), weak.lv ? weak.label.toLowerCase() : "", P[i].yr].filter(Boolean).join(" · ")), 
     /* a grade is for the link to the tree, so a row shows it only for that link */
     born = i => !STEP[i] || SIB[i] || [P[i].f, P[i].m].includes(STEP[i]), grade = i => born(i) ? STATUS[P[i].st] : STATUS.doc, weaker = i => grade(i).lv > grade(id).lv || !mine ? grade(i) : grade(id);
-  // A shared parent with direct evidence establishes the sibling link on its own.
+  // A shared parent needs both links. Use the strongest available path.
   const siblingGrade = b => {
+    let best;
     for (const a of [p.f, p.m]) if (a && (P[b].f === a || P[b].m === a)) {
       const left = parentGrade(id, a), right = parentGrade(b, a);
-      if ((left || right) && !(left || grade(id)).lv && !(right || grade(b)).lv) return STATUS.doc;
+      const x = left || grade(id), y = right || grade(b);
+      const path = left || right ? (x.lv > y.lv ? x : y) : weaker(b);
+      if (!best || path.lv < best.lv) best = path;
     }
-    return weaker(b);
+    return best || weaker(b);
   };
   return [...far(WED[id]).map(w => row(w, "married, or the other parent", STEP[w] === id ? STATUS[P[w].st] : STEP[id] === w ? STATUS[p.st] : STATUS.doc)),
     ...sibs.map(b => { const q = P[b], half = p.f && q.f && p.f !== q.f || p.m && q.m && p.m !== q.m; return row(b, (half ? "half-" : "") + (q.s === "F" ? "sister" : "brother"), siblingGrade(b)); }),
