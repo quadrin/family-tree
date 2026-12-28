@@ -567,5 +567,9 @@ FT.SOURCE_LINKS = {
   "Międzyrzec births 1860, act 152, scan 26 (comparison)": "https://photos.szukajwarchiwach.gov.pl/7a8fc5b1f4448706946abd8666f0b6ad095ebabf9c989136f503737823aabbe9_max",
   "Międzyrzec births 1860, act 210, scan 36 (comparison)": "https://photos.szukajwarchiwach.gov.pl/2720b0db140c2ce476b13e12f7d3c369195eba6f4c6e9326cebcaba66e8648f0_max",
   "Międzyrzec births 1860, act 279, scan 47 (comparison)": "https://photos.szukajwarchiwach.gov.pl/93efef66ef37deebfb0378ce46d3d7947f499131f08381fdfe00c65d704f5d1a_max",
-  "Międzyrzec births 1860, act 307, scan 52 (comparison)": "https://photos.szukajwarchiwach.gov.pl/75436dd5989e68c5064ea7023903b4d426a3f33bbe9e19bb995d2a77ac5ec40d_max"
+  "Międzyrzec births 1860, act 307, scan 52 (comparison)": "https://photos.szukajwarchiwach.gov.pl/75436dd5989e68c5064ea7023903b4d426a3f33bbe9e19bb995d2a77ac5ec40d_max",
+  "Courland Gazette, 31 December 1883, no. 104, Friedrichstadt district": "https://periodika.lndb.lv/periodika2-viewer/?lang=fr#panel:pa|issue:1155750|article:DIVL71",
+  "Raguva supplement 1873, folio 117v, no. 124": "https://eais.archyvai.lt/repo-ext/view/296274701",
+  "Raguva supplement 1879, LVIA 1262/1/23, images 130–131": "https://eais.archyvai.lt/repo-ext/view/296274708",
+  "Międzyrzec births 1852, act 306, p. 84": "https://photos.szukajwarchiwach.gov.pl/0ffd1c8486b8c5b3883e7b45c9e57d56c65a8a12aa7febd3ff84a6e7e33280da_max"
 };

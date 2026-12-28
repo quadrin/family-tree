@@ -7,6 +7,7 @@
     lancut:{n:"Łańcut", r:"Poland", at:[22.232,50.069]},
     bucharest:{n:"Bucharest", r:"Romania", at:[26.103,44.427]},
     kamianets:{n:"Kamianets-Podilskyi", r:"Podolia · now Ukraine", at:[26.585,48.679]},
+    riga:{n:"Riga", r:"Now Latvia", at:[24.106,56.949]},
     liepaja:{n:"Liepāja", r:"Latvia", at:[21.011,56.505]},
     lida:{n:"Lida", r:"Now Belarus", at:[25.284,53.894]},
     minsk:{n:"Minsk", r:"Belarus", at:[27.562,53.903]},
