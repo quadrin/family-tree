@@ -571,5 +571,11 @@ FT.SOURCE_LINKS = {
   "Courland Gazette, 31 December 1883, no. 104, Friedrichstadt district": "https://periodika.lndb.lv/periodika2-viewer/?lang=fr#panel:pa|issue:1155750|article:DIVL71",
   "Raguva supplement 1873, folio 117v, no. 124": "https://eais.archyvai.lt/repo-ext/view/296274701",
   "Raguva supplement 1879, LVIA 1262/1/23, images 130–131": "https://eais.archyvai.lt/repo-ext/view/296274708",
+  "Przemyśl births 1819, no. 22, house 239, scan 89 (comparison)": "https://photos.szukajwarchiwach.gov.pl/d9fddfae863c8f881a8e5168924378abbe2c25c8e7d27abfe3fd7e5d1b792676_max",
+  "Przemyśl births 1821, no. 30, house 241, scan 94 (comparison)": "https://photos.szukajwarchiwach.gov.pl/ed45b31bd970444474045880c2c2784947fac8e896d7c970b0b7574f2ecfc9ef_max",
+  "Międzyrzec births 1811, act 319, scan 147 (comparison)": "https://photos.szukajwarchiwach.gov.pl/6f16c45d7b89d3b19eba8a2d4dc9495e46ae41c8e6095bcb1128e14b3a1baee2_max",
+  "Międzyrzec births 1811, act 319, scan 148 (comparison)": "https://photos.szukajwarchiwach.gov.pl/a1f27ca754f2a449696c64a2a7bae8dcbe4a910ff9376422ce417f3a54573b84_max",
+  "Międzyrzec births 1812, M index, scan 100 (comparison)": "https://photos.szukajwarchiwach.gov.pl/2afee32f27e99994ae2bfa16bee0f6d4a5dad13653fcf7a7c6bf1bd39b9cebce_max",
+  "Międzyrzec births 1812, act 92, p. 73, scan 39 (comparison)": "https://photos.szukajwarchiwach.gov.pl/8b01827654f11ef1a1206de22a6e0f3257d6c8622f4f30818d8da1056cf5f041_max",
   "Międzyrzec births 1852, act 306, p. 84": "https://photos.szukajwarchiwach.gov.pl/0ffd1c8486b8c5b3883e7b45c9e57d56c65a8a12aa7febd3ff84a6e7e33280da_max"
 };
