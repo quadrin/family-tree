@@ -117,7 +117,7 @@ FT.EVENTS = [
  {y:1863,d:"20 November 1863 (old style)",p:"iasi",t:"Benjamin Vogel marries Frieda",x:"The entry is known only from an index. It calls the couple Smil Biniumin, 24, a tinsmith, and Freida, 17. It names their fathers, Leib and Smil. Smil was already dead.",w:["benj","frieda","leibV","smilF"],g:"prob"},
  {y:1864,d:"28 July 1864",p:"przemysl",t:"Leib Obrowicz is born at house 122",x:"The clerk names Osias Obrowicz and Chane. The entry gives no clear surname for Chane.",w:["leibOb","oziaszO","chanaFe"],g:"prob"},
  {y:1865,d:"1865",p:"miedzyrzec",t:"Chaja Hindla Kandel dies",w:["chajah"]},
- {y:1866,d:"1866",p:"miedzyrzec",t:"Icek Lejzor Rozenbaum dies",x:"The act is on microfilm and has not been read.",w:["icek"]},
+ {y:1866,d:"1866",p:"miedzyrzec",t:"The death index lists Icko Lejzor Rozenbaum",x:"Entry 252 gives no age, occupation or relatives. The identification with Josel Hersz’s father remains uncertain.",w:["icek"]},
  {y:1868,d:"1868",p:"jakobstadt",t:"The Kirkilewitz family carries number 130",x:"The 1871 index gives the earlier number beside Abraham Wulf Kirkilewitz. His entry leads to family 123, where the clerk also names Leib, Chaje, Michel and Sroll. How Abraham Wulf fits into the family remains an open question.",w:["leibK","chajeK","mikhelK","izrailK"]},
  {y:1869,d:"June 1869",p:"iasi",t:"William Goldenberg is born in Iași",x:"The 1892 birth certificate of his first child names the city.",w:["williamg","ussia","nettie"]},
  {y:1870,d:"16 September 1870",p:"griva",t:"Mikhel-Ber Kirkilevich is born",x:"The Griva register names his parents as Izrail, a butcher, and Sora. It gives the date as 4 September in the Julian calendar and 20 Elul.",w:["mikhelBK","izrailK","soraK"]},
@@ -295,7 +295,7 @@ FT.CHAPTERS = [
  {t:"What is not known", y:"December 2026", b:[
   "We still lack a record naming [[hannah|Hannah Strul]]’s parents. A congregation in Lakeland, Florida, commemorated a Hannah Moskowitz in the week of 7–13 Tevet. If the notice refers to her, that week offers a clue to her death date and the search for her grave.",
   "[[israelK|Israel Kirkilevich]] and [[genaS|Gena Sneg]] had four known children. They were [[josselK|Jossel]], [[leibIK|Leib]], [[peschaK|Pescha]] and [[michelK|Michel]]. The marriage register and two birth entries name Israel’s father as Mikhel. The University of Latvia names his mother as Pese. The three registers leave her unnamed. A gap in the Griva birth registers leaves Israel’s place in [[elka|Elka]]’s family uncertain.",
-  "In Kharkiv, the 1924 marriage record could identify [[yevsei|Yevsei]]’s parents. The 1866 death record for [[icek|Icek Rozenbaum]] survives on microfilm and may name his parents too.",
+  "In Kharkiv, the 1924 marriage record could identify [[yevsei|Yevsei]]’s parents. Międzyrzec death act 252 of 1866 may tell us whether the man who died was [[icek|Icek Rozenbaum]], the tanner.",
   "The chart keeps these doubts in view. A solid cell has a record behind it. A paler cell is probable. A hatched cell is only possible, and a dashed one is an idea that no record supports yet."]}
 ];
 
@@ -410,7 +410,7 @@ FT.SOURCE_LINKS = {
   "Przemyśl births 1816, no. 43, p. 74": "https://photos.szukajwarchiwach.gov.pl/04e3d6de764f38d618ab41b3b251d80f72e30fe5c8dfbf212e155e5a9a7de8e1_max",
   "Przemyśl births 1809, no. 2, p. 52": "https://photos.szukajwarchiwach.gov.pl/6b3650402478ede12120b2699e5066adeb867dbed446e12e9b3c3f32d1a916c5_mid",
   "Przemyśl births 1810, no. 31, p. 55": "https://photos.szukajwarchiwach.gov.pl/b62ec6e6edbeb0d50cfc9f232fae6c090f113335fd8e168ec18292ca4302ee71_mid",
-  "Przemyśl births 1823, no. 84, p. 104 (comparison)": "https://photos.szukajwarchiwach.gov.pl/abf3f3de5e51c62e0d266c28eb3724ac71a28e919e234612d075f83e452707c0_mid",
+  "Przemyśl births 1823, no. 84, p. 104 (comparison)": "https://photos.szukajwarchiwach.gov.pl/abf3f3de5e51c62e0d266c28eb3724ac71a28e919e234612d075f83e452707c0_max",
   "Przemyśl deaths 1828, no. 102, p. 9": "https://photos.szukajwarchiwach.gov.pl/2f0c7b1b5e06f17c01ad7dee7e058fca156bb33d8605cf46f86944bebc5fea63_mid",
   "O. Janonis, Troškūnai family list, no. 686, PDF p. 60": "https://sena.anyksciuvb.lt/wp-content/uploads/2022/09/ANYKSCIU-KRASTO-TYREJO-PARANKINE-KNYGA-Kn.1.pdf#page=60",
   "Dvinsk voters 1907, second list, no. 2788, p. 9 (probable match)": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Duma_List_of_Vitebsk_Gubernia_-_1907_-_Dvinsk_uyezd_-_2.pdf#page=9&zoom=240,330,460",
@@ -577,5 +577,20 @@ FT.SOURCE_LINKS = {
   "Międzyrzec births 1811, act 319, scan 148 (comparison)": "https://photos.szukajwarchiwach.gov.pl/a1f27ca754f2a449696c64a2a7bae8dcbe4a910ff9376422ce417f3a54573b84_max",
   "Międzyrzec births 1812, M index, scan 100 (comparison)": "https://photos.szukajwarchiwach.gov.pl/2afee32f27e99994ae2bfa16bee0f6d4a5dad13653fcf7a7c6bf1bd39b9cebce_max",
   "Międzyrzec births 1812, act 92, p. 73, scan 39 (comparison)": "https://photos.szukajwarchiwach.gov.pl/8b01827654f11ef1a1206de22a6e0f3257d6c8622f4f30818d8da1056cf5f041_max",
-  "Międzyrzec births 1852, act 306, p. 84": "https://photos.szukajwarchiwach.gov.pl/0ffd1c8486b8c5b3883e7b45c9e57d56c65a8a12aa7febd3ff84a6e7e33280da_max"
+  "Międzyrzec births 1852, act 306, p. 84": "https://photos.szukajwarchiwach.gov.pl/0ffd1c8486b8c5b3883e7b45c9e57d56c65a8a12aa7febd3ff84a6e7e33280da_max",
+  "Międzyrzec deaths 1866, act 252 (index reference, archive catalogue)": "https://www.szukajwarchiwach.gov.pl/en/jednostka/-/jednostka/2192894",
+  "Międzyrzec registers, 1849 birth 213 and 1866 death 252 (film catalogue)": "https://www.familysearch.org/en/search/catalog/291948",
+  "Trow’s New York City directory, 1915, p. 1636, Schmelowitz": "https://archive.org/details/newyorkcitydirec1915unse/page/1636/mode/1up",
+  "Bronx state census 1915, Jacob Smolowitz, house 1632, line 8": "https://www.familysearch.org/ark:/61903/1:1:K9FD-HXQ",
+  "Manhattan deaths 1906, no. 19298, Idas Rive Schmilowitz (index)": "https://www.familysearch.org/ark:/61903/1:1:271S-7T4",
+  "Brooklyn deaths 1932, no. 2197, George Smelowitz": "https://a860-historicalvitalrecords.nyc.gov/view/6193929",
+  "Mount Zion, Ida Schmilowitz, 17 June 1906": "https://www.mountzioncemetery.com/interment/?id=7790912",
+  "Mount Zion, George Shmelowitz, 1 February 1932": "https://www.mountzioncemetery.com/interment/?id=7869042",
+  "Przemyśl deaths 1831, nos. 220 and 225, scan 18 (comparison)": "https://photos.szukajwarchiwach.gov.pl/eaa539422dd257c34a6041d7be781d6a6a74a582a3516d05de071f0712f210a7_max",
+  "Przemyśl deaths 1846, no. 168, scan 56 (comparison)": "https://photos.szukajwarchiwach.gov.pl/0d2c76b8c6a756c7d6db0f6fb67ece4d0faa34fbb29409cca3e6b5bfe35665b5_max",
+  "Sereje marriages 1808–09, Jewish index, scan 21": "https://photos.szukajwarchiwach.gov.pl/a457a6cc4b896dc96268d32d205a724cf19a11762a7cc801a71bac8507ba5ea6_max",
+  "Sereje marriages 1808, Jewish act 1, scan 19 (comparison)": "https://photos.szukajwarchiwach.gov.pl/831e33bf73703403de244dc8c262ef9f595166cc5e4613f2b6801cce5a5ed056_max",
+  "Sereje marriages 1808, Jewish act 5, scan 20 (witness)": "https://photos.szukajwarchiwach.gov.pl/b59b42d63d8c14a5afa6239a7becc8544205c0ec12563b11d90f0abc65b91381_max",
+  "Kurländische Gouvernements-Zeitung, 3 August 1855, supplement to no. 62, A.1": "https://periodika.lndb.lv/periodika2-viewer/?lang=fr#panel:pa|issue:1148272|article:DIVL121",
+  "Rogovo supplement 1850, LVIA 1262/1/101, images 306–308 (scope)": "https://eais.archyvai.lt/repo-ext/view/296332003"
 };
