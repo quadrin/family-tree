@@ -427,7 +427,7 @@
     turn.a += (aim.a - turn.a) * (near ? 1 : g); turn.b += (aim.b - turn.b) * (near ? 1 : g);
     if (near && !svg.classList.contains("drag")) { still(); return pose(); } pose("keep"); spin = requestAnimationFrame(follow);
   }
-  const told = () => { document.body.classList.toggle("walking", walking); const b = $("#walkBtn"), t = walking ? "Back to the front" : "Walk around the side"; b.setAttribute("aria-pressed", walking); b.setAttribute("aria-label", t); b.title = t; const k = $("#kinBtn"), w = S.ext ? "Show ancestors only" : "Show the extended family"; k.setAttribute("aria-pressed", S.ext); k.setAttribute("aria-label", w); k.title = w; };
+  const told = () => { document.body.classList.toggle("walking", walking); const b = $("#walkBtn"), t = walking ? "Back to the front" : "Walk around the side"; b.setAttribute("aria-pressed", walking); b.setAttribute("aria-label", t); b.title = t; const k = $("#kinBtn"), w = S.ext ? (view === "places" ? "Show the original map" : "Show ancestors only") : "Show the extended family"; k.setAttribute("aria-pressed", S.ext); k.setAttribute("aria-label", w); k.title = w; };
   function walk(on){
     if (S.kind !== "sky" || !deep || on === walking) return; if (on && !(turn.a || turn.b)) seat = {k:pz.k, x:pz.x, y:pz.y, rest}; walking = on; look(null); hideTip(); told();
     pz.turn = on ? (dx, dy) => { const lim = (v, m) => Math.max(-m, Math.min(m, v)); if (!aim) { still(); aim = {...turn}; spin = requestAnimationFrame(follow); } aim.a = lim(aim.a - dx * .0052, 76 * RAD); aim.b = lim(aim.b + dy * .003, 32 * RAD); } : null;
@@ -527,7 +527,18 @@
 
   svg.classList.add("open"); setTimeout(() => svg.classList.remove("open"), 3200);
   const mark = (r, c) => `<path d="${star(14, 10, r)}" fill="${c}"/>`;
-  FT.chart = {extend:on => { S.ext = on; S.open = null; if (on) S.kind = "sky"; if (!on && EXT.has(S.sel)) closePanel(); render(); }, S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => { if (!f) return fit(true); rest = false; pz.at(f, undefined, undefined, true); },
+  function extend(on){
+    S.ext = on;
+    S.open = null;
+    if (on) S.kind = "sky";
+    if (view === "places") {
+      told();
+      return setup.places.refresh();
+    }
+    if (!on && EXT.has(S.sel)) closePanel();
+    render();
+  }
+  FT.chart = {extend, syncButtons:told, S, KINDS, LEVELS, gens, render:() => render(), level:v => { S.level = v; if (!lineage(S.root).every(shown)) S.root = "root"; }, zoom:f => { if (!f) return fit(true); rest = false; pz.at(f, undefined, undefined, true); },
     KEY:[[mark(9, SKY.self), "Documented"], [mark(6.5, SKY.self), "Probable"], [mark(4.5, SKY.self), "Possible"], ['<circle cx="14" cy="10" r="3.500" fill="none" stroke="#f4ecd0"/>', "Hypothesis"], [mark(8, SKY.tan), "Vorobyev"], [mark(8, SKY.green), "Mezisko, Kirkilevich"], [mark(8, SKY.blue), "Goldenberg, Rang"], [mark(8, SKY.pink), "Moskowitz, Trilling, Rozenbaum"]]};
   setup.tree = {
     show:() => render()

@@ -28,6 +28,16 @@ The star atlas opens with the ancestors only. The button with two people, or **M
 
 To add a relative, give them parents (`f`, `m`), or `sp` (the people they married), or `sibOf` (a brother or sister, when the parents are not in the tree), or `gp` (a grandparent or an array of grandparents when the parents are unknown). Use `ggp` for a great-grandparent when neither intervening generation is certain. Include `rel` with either field. The site works out the generation and the relation, for example “First cousin twice removed”. Use `rel` only when it cannot. `st` is the grade of the link that joins the person to the tree. If the evidence differs for the two parents, set `fSt` and `mSt` on the child. For example, `fSt:"doc", mSt:"prob"` marks the mother as probable and keeps the father documented. The cousin label follows the evidence along the path to the shared ancestor. `kin` adds other people to the Family tab.
 
+## Extended family on the map
+
+The tree and Places share the two-person button and **Menu → People → Extended family**. Switching it off restores the original events and routes. A circle counts events. A band counts travellers. **Routes** lists every journey in the selected years, including short trips that disappear at low zoom.
+
+`js/map-family.js` reads extended relatives’ birth and death places (`bp`, `dp`) and other recorded places (`pl`) on the fly. An undated location appears under **All years**. Use a town name, optionally followed by a year, as in `pl:"Newark (1950); later Chatham, New Jersey"`. Add missing towns and spelling variants to `js/map-places.js`. Use town coordinates only. Leave ambiguous places such as “New York” unassigned. The map skips profiles marked `living` or `fate:"unknown"`.
+
+For a documented journey, add a `trips` array to one traveller’s profile. Each entry uses `to` (place ID), `y` (year), and `t` (arrival description). Add `from` to draw a route, `with` for fellow travellers’ IDs, `d` for the display date, `x` for evidence, and `departure` for a departure event in the same year. Use `join:true` when the timeline already lists the traveller’s arrival there that year. The map never infers a journey from a birth and a death. For grouped timeline events, use `births` or `deaths` to identify the subjects by ID when the title and participant list leave them unclear.
+
+Run `node --test tests/map-family.test.cjs` to check the map data.
+
 ## Living people
 
 Living people have a name and a place in the tree, and nothing else. The same rule applies to a person whose fate is not known. There are two exceptions, both chosen by the owner: the portrait of Sergei Vorobyev, and the birth details (`b`, `bp`) that the owner gave directly for this site. Do not look up birth details of living people, and do not add their dates, places, photos or records from other sources: the history of a public repository is public too.
