@@ -556,5 +556,16 @@ FT.SOURCE_LINKS = {
   "Iași index, Hana Strul, birth 944 of 1878 and death 914 of 1880 (comparison)": "https://hungarianrecords.com/name-index/?q=Strul&sp=exact&g=Hana&t=Ia%C8%99i&y=#results",
   "Courland Gazette, 2 July 1883, no. 53, conscription list, entry 134 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=80783600&isArticle=true&query=Kirkelowitz%20",
   "Courland Gazette, 16 March 1877, no. 22, Friedrichstadt, item 6 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=80395159&isArticle=true&query=Kirkelowitz%20",
-  "Courland Gazette, 7 January 1878, no. 2, teacher’s certificate 99 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=81941719&isArticle=true&query=Kirkelowitz%20"
+  "Courland Gazette, 7 January 1878, no. 2, teacher’s certificate 99 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=81941719&isArticle=true&query=Kirkelowitz%20",
+  "Courland Gazette, 9 November 1883, no. 90, Friedrichstadt pass 633 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=80784302&isArticle=true&query=Kirkelowitz%20",
+  "Trow’s New York City directory, 1915, p. 1719, Smilovitz (address comparison)": "https://archive.org/details/newyorkcitydirec1915unse/page/1719/mode/1up",
+  "Raguva revision list 1858, household 141": "https://eais.archyvai.lt/repo-ext/view/296274670",
+  "Raguva revision 1858, LVIA 1262/1/16, images 1198–1199": "https://eais.archyvai.lt/repo-ext/view/296274670",
+  "Przemyśl deaths 1830, no. 152, house 240, scan 13 (comparison)": "https://photos.szukajwarchiwach.gov.pl/8595c1fb34ff5d3024d90950a43b337e4646afd86378cc33da89a3d80d5b6829_max",
+  "Międzyrzec births 1857, act 286, scan 52 (comparison)": "https://photos.szukajwarchiwach.gov.pl/e22badd751132c90e27984b58c8a60fea6fcbeeb55496f2eba9b1db2344ba152_max",
+  "Międzyrzec births 1860, act 72, scan 15 (comparison)": "https://photos.szukajwarchiwach.gov.pl/4fdf5bc48dffaf81f5dcfb748d8cd2cfd6b7764cb9b1996a4b4acc9331d1857a_max",
+  "Międzyrzec births 1860, act 152, scan 26 (comparison)": "https://photos.szukajwarchiwach.gov.pl/7a8fc5b1f4448706946abd8666f0b6ad095ebabf9c989136f503737823aabbe9_max",
+  "Międzyrzec births 1860, act 210, scan 36 (comparison)": "https://photos.szukajwarchiwach.gov.pl/2720b0db140c2ce476b13e12f7d3c369195eba6f4c6e9326cebcaba66e8648f0_max",
+  "Międzyrzec births 1860, act 279, scan 47 (comparison)": "https://photos.szukajwarchiwach.gov.pl/93efef66ef37deebfb0378ce46d3d7947f499131f08381fdfe00c65d704f5d1a_max",
+  "Międzyrzec births 1860, act 307, scan 52 (comparison)": "https://photos.szukajwarchiwach.gov.pl/75436dd5989e68c5064ea7023903b4d426a3f33bbe9e19bb995d2a77ac5ec40d_max"
 };
