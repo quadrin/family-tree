@@ -88,41 +88,86 @@ const project = ([lon, lat]) => [2000 + lon * 4000 / 360, 2000 - Math.log(Math.t
 {
   const svg = $("#map"), g = svg.firstElementChild; let pins, bands, period = 0, sel = null, ready = false;
   const YEARS = [["All years", 0, 9999], ["Before 1850", 0, 1849], ["1850 to 1899", 1850, 1899], ["1900 to 1949", 1900, 1949], ["1950 and later", 1950, 9999]];
-  const evs = id => EVENTS.filter(e => e.p === id && e.y >= YEARS[period][1] && e.y <= YEARS[period][2]);
+  let data;
+  const evs = id => data.byPlace.get(id) || [];
+  const read = () => FT.mapData(FT.chart.S.ext, YEARS[period][1], YEARS[period][2]);
+  FT.mapPlaces = () => {
+    const {byPlace, moves} = view === "places" ? data : read();
+    return [...new Set([...byPlace.keys(), ...moves.flatMap(m => [m.from, m.to])])];
+  };
+  const routeName = m => m.name || LINES[m.c].name.split(" · ")[0];
+  const routeTitle = m => PLACES[m.from].n + " to " + (m.to === "manhattan" ? "New York" : PLACES[m.to].n);
+  function refresh(refit = false){
+    closePanel();
+    sel = null;
+    data = read();
+    $("#routes").hidden = !FT.chart.S.ext || !data.moves.length;
+    if (refit) home(); else place();
+  }
   const pz = panZoom(svg, {min:.5, max:60, onChange:() => { cancelAnimationFrame(pz_raf); pz_raf = requestAnimationFrame(place); }}); let pz_raf = 0;
   /* bands: the width is the number of people. They keep their width on screen, so they are drawn again at each zoom. */
   const FLOW = {khar:"#6f9a68", war:"#8d5a78", mie:"#a87796", gal:"#3d5c7d", iasiM:"#d98f86", gold:"#5b93b5"};
   const BEND = {seattle:-.17, trilling:-.2, rang:-.13, moskowitz:-.07, goldenberg:-.035, la:-.16, kharkiv:-.22, raguva:-.1, dvinsk:-.3, warsaw:0};
   const people = n => n + (n === 1 ? " person" : " people");
   function flow(){
-    const k = pz.k, UNIT = phone() ? 3.2 : 6; bands.innerHTML = ""; const list = MOVES.filter(m => m.y >= YEARS[period][1] && m.y <= YEARS[period][2]), labels = [];
+    const k = pz.k, UNIT = phone() ? 3.2 : 6; bands.innerHTML = ""; const list = data.moves, labels = [];
+    const arrivals = list.filter(m => m.to === "manhattan" || m.to === "nyc");
     /* bands that share a town stand side by side there */
-    const dock = (town, m) => { const all = list.filter(o => o.to === town || (o.from === town && o.to !== "la" && o.id !== "kharkiv")), tot = all.reduce((s, o) => s + o.w.length + .3, 0); let y = -tot / 2; for (const o of all) { if (o === m) return (y + o.w.length / 2) * UNIT / k; y += o.w.length + .3; } return 0; };
+    const dock = (town, m) => {
+      const all = town === "manhattan" ? arrivals : arrivals.filter(o => o.from === town);
+      const total = all.reduce((s, o) => s + o.w.length + .3, 0);
+      // Keep the ends of the bands inside a crowded arrival pin.
+      const step = FT.chart.S.ext ? Math.min(UNIT, 36 / total) : UNIT;
+      let y = -total / 2;
+      for (const o of all) {
+        if (o === m) return (y + o.w.length / 2) * step / k;
+        y += o.w.length + .3;
+      }
+      return 0;
+    };
+    let crossing = 0;
     for (const m of list) {
       const a = project(PLACES[m.from].at), b = project(PLACES[m.to].at), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L * k < 16) continue;
-      const sea = m.to === "manhattan"; if (sea) { b[1] += dock("manhattan", m); a[1] += dock(m.from, m); }
-      const bend = BEND[m.id] * L, c = Math.abs(dx) > 200 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + bend] : [(a[0] + b[0]) / 2 - dy / L * bend, (a[1] + b[1]) / 2 + dx / L * bend], w = m.w.length * UNIT;
-      const d = `M${a}Q${c} ${b}`, e = el("g", {class:"band", tabindex:0, role:"button", "data-move":m.id, "aria-label":`${PLACES[m.from].n} to ${sea ? "New York" : PLACES[m.to].n}, ${people(m.w.length)}, ${m.d}`}, bands);
-      el("path", {d, stroke:FLOW[m.c], "stroke-width":w / k}, e); el("path", {d, class:"grab", "stroke-width":Math.max(18, w + 6) / k}, e);
+      const sea = arrivals.includes(m); if (sea) { b[1] += dock("manhattan", m); a[1] += dock(m.from, m); }
+      // Fan out the additional crossings below the original ocean routes.
+      const bend = m.id in BEND ? BEND[m.id] * L : sea ? ++crossing * Math.max((phone() ? 13 : 48) / k, L * .064) : L * .10;
+      const c = Math.abs(dx) > 200 ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + bend] : [(a[0] + b[0]) / 2 - dy / L * bend, (a[1] + b[1]) / 2 + dx / L * bend], w = m.w.length * UNIT;
+      const d = `M${a}Q${c} ${b}`, e = el("g", {class:"band", tabindex:0, role:"button", "data-move":m.id, "aria-label":`${routeTitle(m)}, ${routeName(m)}, ${people(m.w.length)}, ${m.d}`}, bands);
+      el("path", {d, stroke:FLOW[m.c] || "#3d4f4d", "stroke-width":w / k}, e); el("path", {d, class:"grab", "stroke-width":Math.max(18, w + 6) / k}, e);
       if (L * k > (phone() ? 420 : 230)) labels.push({m, x:.25 * a[0] + .5 * c[0] + .25 * b[0], y:.25 * a[1] + .5 * c[1] + .25 * b[1], r:Math.atan2(dy, dx), w, L:L * k});
     }
-    labels.forEach((o, i) => {
+    const boxes = [];
+    labels.forEach(o => {
       let r = o.r * 180 / Math.PI; if (r > 90) r -= 180; if (r < -90) r += 180;
-      el("text", {class:"flow", transform:`translate(${o.x} ${o.y}) scale(${1 / k}) rotate(${r.toFixed(1)})`, y:-o.w / 2 - 5}, bands).textContent = `${LINES[o.m.c].name.split(" · ")[0]}: ${people(o.m.w.length)}, ${o.m.d}`;
+      const label = o.m.name && !/^(by|about)/i.test(o.m.d) ? o.m.y : o.m.d;
+      const caption = routeName(o.m) + ": " + people(o.m.w.length) + ", " + label;
+      const x = o.x * k, y = o.y * k - o.w / 2, half = caption.length * 3.4;
+      if (FT.chart.S.ext && (half * 2 > o.L - 95 || boxes.some(b => Math.abs(b.x - x) < b.half + half && Math.abs(b.y - y) < 22))) return;
+      boxes.push({x, y, half});
+      el("text", {class:"flow", transform:`translate(${o.x} ${o.y}) scale(${1 / k}) rotate(${r.toFixed(1)})`, y:-o.w / 2 - 5}, bands).textContent = caption;
     });
   }
   function place(){
     if (!pins) return; flow(); const k = pz.k, groups = [];
-    const list = Object.keys(PLACES).map(id => ({id, xy:project(PLACES[id].at), n:evs(id).length})).filter(p => p.n).sort((a, b) => b.n - a.n);
-    for (const p of list) { const near = groups.find(q => Math.hypot(q.xy[0] - p.xy[0], q.xy[1] - p.xy[1]) * k < 31); near ? (near.ids.push(p.id), near.n += p.n) : groups.push({ids:[p.id], xy:p.xy, n:p.n}); }
+    const list = Object.keys(PLACES).filter(id => data.byPlace.has(id)).map(id => ({id, xy:project(PLACES[id].at), n:evs(id).length})).sort((a, b) => b.n - a.n);
+    for (const p of list) { const near = groups.find(q => Math.hypot(q.xy[0] - p.xy[0], q.xy[1] - p.xy[1]) * k < (FT.chart.S.ext ? 40 : 31)); near ? (near.ids.push(p.id), near.n += p.n) : groups.push({ids:[p.id], xy:p.xy, n:p.n}); }
     pins.innerHTML = "";
     /* a town name goes below its pin, or above it when the space below is taken */
     const taken = groups.map(q => { const r = 9 + Math.sqrt(q.n) * 1.5; return [q.xy[0] * k - r, q.xy[1] * k - r, q.xy[0] * k + r, q.xy[1] * k + r]; });
     for (const q of groups) {
-      const r = 9 + Math.sqrt(q.n) * 1.5, name = q.ids.length > 1 && q.ids.every(i => PLACES[i].r === "New York") ? "New York" : PLACES[q.ids[0]].n + (q.ids.length > 1 ? ` + ${q.ids.length - 1}` : "");
-      const e = el("g", {class:"pin" + (q.ids.includes(sel) ? " sel" : ""), tabindex:0, role:"button", "aria-label":`${name}, ${q.n} events`, "data-ids":q.ids.join(" "), transform:`translate(${q.xy[0]} ${q.xy[1]}) scale(${1 / k})`}, pins);
-      el("circle", {r}, e); el("text", {}, e).textContent = q.n; const w = name.length * 3.7, X = q.xy[0] * k, Y = q.xy[1] * k, at = [r + 14, -r - 11].find(y => !taken.some(o => o[0] < X + w && o[2] > X - w && o[1] < Y + y + 8 && o[3] > Y + y - 8)); if (at === undefined) continue;
-      taken.push([X - w, Y + at - 8, X + w, Y + at + 8]); el("text", {class:"l", y:at}, e).textContent = name;
+      const r = 9 + Math.sqrt(q.n) * 1.5, extra = q.ids.length - 1;
+      const metro = q.ids.includes("manhattan") && q.ids.includes("brooklyn");
+      const name = extra && q.ids.every(i => PLACES[i].r === "New York") ? "New York" :
+        (metro ? "New York" : PLACES[q.ids[0]].n) + (extra ? ` + ${extra}` : "");
+      const e = el("g", {class:"pin" + (q.ids.includes(sel) ? " sel" : ""), tabindex:0, role:"button", "aria-label":`${name}, ${q.n} ${q.n === 1 ? "event" : "events"}`, "data-ids":q.ids.join(" "), transform:`translate(${q.xy[0]} ${q.xy[1]}) scale(${1 / k})`}, pins);
+      el("circle", {r}, e); el("text", {}, e).textContent = q.n;
+      const w = name.length * 3.7, cx = q.xy[0] * k, Y = q.xy[1] * k;
+      const X = FT.chart.S.ext && phone() && cx + pz.x >= 0 && cx + pz.x <= innerWidth
+        ? Math.max(w + 10, Math.min(innerWidth - w - 10, cx + pz.x)) - pz.x : cx;
+      const offsets = FT.chart.S.ext ? [r + 14, -r - 11, r + 30, -r - 28] : [r + 14, -r - 11];
+      const at = offsets.find(y => !taken.some(o => o[0] < X + w && o[2] > X - w && o[1] < Y + y + 8 && o[3] > Y + y - 8));
+      if (at === undefined) continue;
+      taken.push([X - w, Y + at - 8, X + w, Y + at + 8]); el("text", {class:"l", x:X - cx, y:at}, e).textContent = name;
     }
   }
   function frame(ids, glide, pad = 120, cap = 26){
@@ -130,29 +175,55 @@ const project = ([lon, lat]) => [2000 + lon * 4000 / 360, 2000 - Math.log(Math.t
     const right = panel.hidden || phone() ? 0 : panel.offsetWidth, W = innerWidth - right, H = phone() && !panel.hidden ? innerHeight * .3 : innerHeight, p = Math.min(pad, W / 6, H / 4);
     const k = Math.min(cap, (W - 2 * p) / Math.max(1, x1 - x0), (H - 2 * p) / Math.max(1, y1 - y0)); (glide ? pz.go : pz.set)(k, W / 2 - (x0 + x1) / 2 * k, H / 2 - (y0 + y1) / 2 * k); return k;
   }
-  const home = glide => { pz.home = 1; pz.home = frame(phone() ? ["manhattan", "jakobstadt", "kharkiv", "iasi"] : ["la", "seattle", "jakobstadt", "kharkiv"], glide); };
+  function home(){
+    const original = phone() ? ["manhattan", "jakobstadt", "kharkiv", "iasi"] : ["la", "seattle", "jakobstadt", "kharkiv"];
+    const ids = FT.chart.S.ext ? [...original, ...FT.mapPlaces()] : original;
+    pz.home = frame(ids, false, phone() && FT.chart.S.ext ? 44 : 120);
+  }
+  addEventListener("resize", () => { if (view === "places" && pz.k === pz.home) home(); });
   function list(id, f = ""){
     const by = {}; evs(id).forEach(e => e.w.forEach(w => (by[w] ??= []).push(e)));
-    return Object.keys(by).filter(w => norm(P[w].n + " " + (P[w].v || "")).includes(norm(f))).map(w => personRow(w, by[w].map(e => `${e.y}: ${e.t}`).slice(0, 2).join(". "))).join("") || `<p class="meta">No match.</p>`;
+    return Object.keys(by).filter(w => norm(P[w].n + " " + (P[w].v || "")).includes(norm(f))).map(w => personRow(w, by[w].map(e => `${e.y ?? "Year unknown"} · ${e.t}`).slice(0, 2).join(". "))).join("") || `<p class="meta">No match.</p>`;
   }
+  function routeRows(routes){
+    return routes.map(m => `<button class="row" data-journey="${esc(m.id)}"><span class="av" style="background:${FLOW[m.c] || "var(--teal)"};color:white">${m.w.length}</span><span><b>${esc(routeTitle(m))}</b><small>${esc(routeName(m))} · ${esc(m.d)}</small></span></button>`).join("");
+  }
+  panel.addEventListener("click", e => {
+    const b = e.target.closest("[data-journey]");
+    if (b) FT.openMove(b.dataset.journey);
+  });
   FT.openPlace = (id, move) => {
-    sel = id; const p = PLACES[id], es = evs(id), ppl = new Set(es.flatMap(e => e.w)), ys = es.map(e => e.y);
-    openPanel(`${panelHead(p.n)}<h2>${esc(p.n)}</h2><p class="meta">${esc(p.r)}${ys.length ? ` · ${Math.min(...ys)}${Math.max(...ys) > Math.min(...ys) ? "–" + Math.max(...ys) : ""}` : ""}</p><p class="meta">${ppl.size} people · ${es.length} events</p>
-      <input class="filter" type="search" placeholder="Filter people" aria-label="Filter people"><div class="plist">${list(id)}</div><h3>What happened here</h3>${es.map(e => eventHTML(e)).join("")}`, "place-" + id);
-    panel.querySelector(".filter").addEventListener("input", e => { panel.querySelector(".plist").innerHTML = list(id, e.target.value); });
+    sel = id; const p = PLACES[id], es = evs(id), ppl = new Set(es.flatMap(e => e.w)), ys = es.map(e => e.y).filter(Number.isFinite);
+    const routes = FT.chart.S.ext || !es.length ? data.moves.filter(m => m.from === id || m.to === id) : [];
+    const summary = es.length ? people(ppl.size) + " · " + es.length + (es.length === 1 ? " event" : " events") : "Route endpoint";
+    openPanel(`${panelHead(p.n)}<h2>${esc(p.n)}</h2><p class="meta">${esc(p.r)}${ys.length ? ` · ${Math.min(...ys)}${Math.max(...ys) > Math.min(...ys) ? "–" + Math.max(...ys) : ""}` : ""}</p><p class="meta">${summary}</p>
+      ${routes.length ? "<h3>Routes</h3>" + routeRows(routes) : ""}
+      ${es.length ? `<input class="filter" type="search" placeholder="Filter people" aria-label="Filter people"><div class="plist">${list(id)}</div><h3>What happened here</h3>${es.map(e => eventHTML(e)).join("")}` : ""}`, "place-" + id);
+    panel.querySelector(".filter")?.addEventListener("input", e => { panel.querySelector(".plist").innerHTML = list(id, e.target.value); });
     if (move) frame([id], true, 120, 9); else place();
   };
   FT.openMove = id => {
-    const m = MOVES.find(o => o.id === id), to = m.to === "manhattan" ? "New York" : PLACES[m.to].n;
-    openPanel(`${panelHead(PLACES[m.from].n + " to " + to)}<h2>${esc(PLACES[m.from].n)} to ${esc(to)}</h2><p class="meta">${esc(m.d)} · ${people(m.w.length)}${m.g ? `<span class="tag">${STATUS[m.g].label}</span>` : ""}</p><p class="story" style="margin-top:14px">${esc(m.x)}</p><h3>Who moved</h3>${m.w.map(w => personRow(w)).join("")}<h3>Places</h3>${[m.from, m.to].map(p => `<button class="row" data-place="${p}"><span class="av" style="background:#dfe8e6">◦</span><span><b>${esc(PLACES[p].n)}</b><small>${esc(PLACES[p].r)}</small></span></button>`).join("")}`, "move-" + id);
+    const m = data.moves.find(o => o.id === id); if (!m) return;
+    openPanel(`${panelHead(routeTitle(m))}<h2>${esc(routeTitle(m))}</h2><p class="meta">${esc(m.d)} · ${people(m.w.length)}${m.g ? `<span class="tag">${STATUS[m.g].label}</span>` : ""}</p><p class="story" style="margin-top:14px">${esc(m.x)}</p><h3>Who moved</h3>${m.w.map(w => personRow(w)).join("")}<h3>Places</h3>${[m.from, m.to].map(p => `<button class="row" data-place="${p}"><span class="av" style="background:#dfe8e6">◦</span><span><b>${esc(PLACES[p].n)}</b><small>${esc(PLACES[p].r)}</small></span></button>`).join("")}`, "move-" + id);
   };
   const open = e => { const f = e.target.closest(".band"); if (f && !pz.moved) return FT.openMove(f.dataset.move); const n = e.target.closest(".pin"); if (!n || pz.moved) return; const ids = n.dataset.ids.split(" "); ids.length > 1 ? frame(ids, true, 160, 60) : FT.openPlace(ids[0]); };
   svg.addEventListener("click", open);
   svg.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pz.moved = false; open(e); } });
   setup.places = {
-    ctl:() => `<button class="pill" id="years"><span>${YEARS[period][0]}</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>`,
-    show(){ if (!ready) { el("path", {d:FT.MAP.land, class:"land ld"}, g); el("path", {d:FT.MAP.borders, class:"bord"}, g); bands = el("g", {}, g); pins = el("g", {}, g); ready = true; } home(); },
-    click(b){ if (b.dataset.z) +b.dataset.z ? pz.at((+b.dataset.z) ** 2, undefined, undefined, true) : home(true); else openMenu(b, YEARS.map((y, i) => ({t:y[0], v:i, on:i === period})), i => { period = i.v; b.firstElementChild.textContent = i.t; place(); }); }
+    refresh:() => refresh(pz.k === pz.home),
+    ctl:() => `<button class="pill" id="routes" hidden>Routes</button><button class="pill" id="years"><span>${YEARS[period][0]}</span>${icon("chev").replace("<svg", '<svg class="chev"')}</button>`,
+    show(){ if (!ready) { el("path", {d:FT.MAP.land, class:"land ld"}, g); el("path", {d:FT.MAP.borders, class:"bord"}, g); bands = el("g", {}, g); pins = el("g", {}, g); ready = true; } FT.chart.syncButtons(); refresh(true); },
+    click(b){
+      if (b.id === "routes") {
+        const routes = data.moves.slice().sort((a,b) => a.y - b.y);
+        return openPanel(`${panelHead("Routes")}<h2>Routes</h2><p class="meta">${esc(YEARS[period][0])} · ${routes.length} routes · ${people(new Set(routes.flatMap(m => m.w)).size)}</p>${routeRows(routes)}`, "routes");
+      }
+      openMenu(b, YEARS.map((y, i) => ({t:y[0], v:i, on:i === period})), i => {
+        period = i.v;
+        b.firstElementChild.textContent = i.t;
+        refresh();
+      });
+    }
   };
 }
 

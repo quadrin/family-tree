@@ -4,6 +4,7 @@
   const pick = (k, list, on) => `<div class="opts" role="group" aria-label="${k}"><h2>${k}</h2><div>${list.map(([v, t]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${v == on}">${esc(t)}</button>`).join("")}</div></div>`;
   function draw(){
     const t = FT.chart, sky = t.S.kind === "sky"; let h = pick("View", VIEWS.map(v => [v, NAMES[v]]), view);
+    if (view === "places") h += pick("People", [["0", "Original map"], ["1", "Extended family"]], t.S.ext ? "1" : "0");
     if (view === "tree") {
       h += pick("Chart", Object.entries(t.KINDS), t.S.kind);
       h += pick("People", [["0", "Ancestors"], ["1", "Extended family"]], t.S.ext ? "1" : "0");

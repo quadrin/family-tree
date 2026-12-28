@@ -269,7 +269,7 @@ const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł
 function search(){
   const v = norm(q.value.trim()), ok = s => norm(s).includes(v);
   const people = Object.keys(P).filter(i => ok(P[i].n + " " + (P[i].v || ""))).sort((a, b) => EXT.has(a) - EXT.has(b) || GEN[a] - GEN[b]).slice(0, v ? 8 : 6);
-  const places = v ? Object.keys(PLACES).filter(i => ok(PLACES[i].n + " " + PLACES[i].r)).slice(0, 4) : [];
+  const places = v ? FT.mapPlaces().filter(i => ok(PLACES[i].n + " " + PLACES[i].r)).slice(0, 4) : [];
   const scans = v ? ARTIFACTS.filter(a => ok(a.t + " " + a.k + " " + a.y)).slice(0, 5) : [];
   hits.innerHTML = [...people.map(i => personRow(i)),
     ...places.map(i => `<button class="row" data-place="${i}"><span class="av" style="background:#dfe8e6">◦</span><span><b>${esc(PLACES[i].n)}</b><small>Place · ${esc(PLACES[i].r)}</small></span></button>`),
@@ -301,6 +301,7 @@ function guide(){
     <h3>Colours</h3><p>Each colour is one grandparent. Green is Mezisko, blue is Goldenberg and Rang, and pink is Moskowitz, Trilling and Rozenbaum. Tan is a line that is not traced.</p>
     <h3>Four ways to draw it</h3><p>Open the menu at the top left and choose a chart. The site opens on the <b>Star atlas</b>: a brighter star has better evidence, and an open circle is only an idea. <b>Fan chart</b> and <b>Pedigree</b> show the years and the evidence in more detail. In the <b>Paper-cut</b>, a dashed hole is a parent who is not known yet.</p>
     <h3>Extended family</h3><p>The site opens with ancestors only. The button with two people, at the top left, adds brothers, sisters, cousins and the people they married. It does not show the parents, brothers and sisters of the people who married in. Each family is a small constellation beside its ancestor, and the number is how many people it has. Select it to open the family: each column is a generation. “Whole sky” or Escape takes you back. Each person stands on the same evidence grades. Cousins and others who are living, or may be living, have a name only, unless the family gave their birth details for this site.</p>
+    <h3>Places</h3><p>The tree and map share the two-person button. On the original map, circles count selected events. Turn on Extended family to include relatives’ recorded births, deaths, places and journeys. All years includes undated records. A band counts the people who made that journey. Choose Routes to see short journeys too, or select a circle to explore its towns. The map omits living people and locations too broad to place.</p>
     <h3>Moving around</h3><p>Drag to move. Pinch, or hold Ctrl or ⌘ and scroll, to zoom. The + and − keys also zoom, and 0 fits the page. Point at a star to light the line from that person to ${esc(P.root.n.split(" ")[0])}. On a phone, select the person and then “Show in tree”. Select a person to read about them. “Start the chart here” draws only that person and their ancestors.</p>
     <h3>Walk around the side</h3><p>On the star atlas, the third button at the top left turns the sky. The atlas is flat only from the front: from the side, each generation is further back. Drag, or use the arrow keys, to turn it. “Back to the front” or Escape returns you to the flat atlas.</p>
     ${FT.skyNotes?.() ? `<h3>The twelve tribes</h3><p>${FT.skyNotes()}</p>` : ""}
