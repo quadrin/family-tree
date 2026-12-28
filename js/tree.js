@@ -124,8 +124,25 @@
     const near = new Map(every.map(n => [n, 0])); { const seen = new Set(), q = every.filter(n => P[n.id].line === "self"); (q.length ? q : [every[0]]).forEach(n => seen.add(n)); const go = [...seen]; while (go.length) { const n = go.shift(); for (const [u, v] of links) for (const [x, y] of [[u, v], [v, u]]) if (x === n && !seen.has(y)) { seen.add(y); near.set(y, near.get(n) + 1); go.push(y); } } }
     for (const l of got) { const w = need(l) / W * Math.PI * 2, list = by[l], d0 = Math.min(...list.map(n => near.get(n))), d1 = Math.max(...list.map(n => near.get(n)));
       list.forEach((n, i) => { n.t = a + w / 2; n.w = w; const q = a + w * (i + .5) / list.length, r = hole + 70 + (R - hole - 130) * (d1 > d0 ? (near.get(n) - d0) / (d1 - d0) : .5); n.x = Math.cos(q) * r; n.y = Math.sin(q) * r; }); a += w; }
-    const HOME = {pf:[-.37,-.33], pm:[-.02,-.33], root:[-.19,-.47], simonK:[-.19,-.61], josephK:[-.19,-.76], nora:[-.5,-.72], elenaKJ:[-.35,-.6], rainierKJ:[-.55,-.52], aaronD:[.06,-.55], chajeK:[-.72,-.2], pff:[-.6,-.44]};
-    const home = () => { for (const n of every) if (HOME[n.id]) [n.x, n.y] = HOME[n.id].map(v => v * R); };
+    const HOME = {pf:[-.28,-.27], pm:[.04,-.28], root:[-.10,-.18], simonK:[-.09,-.45], josephK:[-.10,-.70], nora:[-.5,-.72], elenaKJ:[-.35,-.6], rainierKJ:[-.55,-.52], aaronD:[.10,-.515], chajeK:[-.72,-.35], pff:[-.61,-.395]};
+    /* flat() lists children before parents. Walking it backwards lets each parent
+       set an outer limit for its child. Reserve room for the younger generations
+       inside that limit, even on the longest branch. */
+    const edge = .93 * R, depth = Math.max(1, ...every.map(n => n.d));
+    const gap = Math.min(.08 * R, (edge - hole) / depth);
+    function spaceGenerations(weight){
+      for (let i = every.length - 1; i >= 0; i--) {
+        const n = every[i], home = HOME[n.id];
+        if (home) { n.x = home[0] * R; n.y = home[1] * R; }
+        const r = Math.hypot(n.x, n.y);
+        let limit = edge;
+        for (const p of n.kids) limit = Math.min(limit, Math.hypot(p.x, p.y) - gap);
+        const target = Math.max(hole + n.d * gap, Math.min(r, limit));
+        if (!r) { n.x = target; continue; }
+        const scale = 1 + weight * (target / r - 1);
+        n.x *= scale; n.y *= scale;
+      }
+    }
     const N = every.length, X = new Float64Array(N), Y = new Float64Array(N), at = new Map(every.map((n, i) => [n, i])), own = every.map(n => P[n.id].line === "self"), pairs = links.map(([u, v]) => [at.get(u), at.get(v)]);
     for (let step = 0; step < steps; step++) {
       const cool = 1 - step / steps; X.fill(0); Y.fill(0);
@@ -138,8 +155,10 @@
         X[i] += -Math.sin(q) * over * 7; Y[i] += Math.cos(q) * over * 7; const push = Math.max(0, hole + 26 - r) * .16 - Math.max(0, r - R + 52) * .3; X[i] += n.x / r * push; Y[i] += n.y / r * push;
         const m = Math.hypot(X[i], Y[i]), c = Math.min(1, (3 + 11 * cool) / (m || 1)) * (.35 + .65 * cool); n.x += X[i] * c; n.y += Y[i] * c;
       });
+      /* Let the branches spread first. Phase in the gap so stars can slide past
+         nearby links, then enforce it fully for the last quarter of the run. */
+      if (step >= steps / 2) spaceGenerations(Math.min(1, (step + 1 - steps / 2) / (steps / 4)));
     }
-    home();
     return seats[key] = Object.fromEntries(every.map(n => [n.id, [n.x, n.y]]));
   }
   /* center and size of each figure, as parts of R. Each one stays inside its own twelfth of the sky. */
