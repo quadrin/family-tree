@@ -549,5 +549,12 @@ FT.SOURCE_LINKS = {
   "Jakobstadt burghers, 1803–05, no. 86, folio 5v (different roll)": "https://static.raduraksti.arhivi.lv/media/M1/LVVA/LVVA_F630/LVVA_F630_US2/LVVA_F630_US2_GV273/LVVA_F630_US2_GV273_0009.jpg",
   "Jakobstadt burghers 1811, no. 48, reference to no. 86 (comparison)": "https://static.raduraksti.arhivi.lv/media/M1/LVVA/LVVA_F630/LVVA_F630_US2/LVVA_F630_US2_GV273/LVVA_F630_US2_GV273_0084.jpg",
   "Przemyśl Jewish tailors, 1845 and 1857, book 458, pp. 78–79 (comparison)": "https://photos.szukajwarchiwach.gov.pl/1c36de5062f18c5129ed3d58deba664e2f1ce1be73a01062227d62cf2233456f_max",
-  "Przemyśl deaths 1878, act 14, Moses Nuss (comparison)": "https://photos.szukajwarchiwach.gov.pl/1d83a02fa57d3a483d31fff32fd5a0162f20b4c063586736f8f8fbc430d11564_max"
+  "Przemyśl deaths 1878, act 14, Moses Nuss (comparison)": "https://photos.szukajwarchiwach.gov.pl/1d83a02fa57d3a483d31fff32fd5a0162f20b4c063586736f8f8fbc430d11564_max",
+  "Międzyrzec marriages 1833, annual index, scan 44": "https://photos.szukajwarchiwach.gov.pl/0ec02b6e328fe21707cd9729999db0df04e0369740bb8c56b22f38db4f65bdb4_max",
+  "Międzyrzec marriages 1833, act 1, scan 34 (comparison)": "https://photos.szukajwarchiwach.gov.pl/915e28e6865ad21fcc69817f804afaa2083f7d77d974a54c1d955ccbe8b7817c_max",
+  "Sereje deaths 1821, act 75, scan 13 (comparison)": "https://photos.szukajwarchiwach.gov.pl/4f4ad0ca0c7d57c743c9da57e92fbcee12ea472d1f7c0ca42785895af38daf2d_max",
+  "Iași index, Hana Strul, birth 944 of 1878 and death 914 of 1880 (comparison)": "https://hungarianrecords.com/name-index/?q=Strul&sp=exact&g=Hana&t=Ia%C8%99i&y=#results",
+  "Courland Gazette, 2 July 1883, no. 53, conscription list, entry 134 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=80783600&isArticle=true&query=Kirkelowitz%20",
+  "Courland Gazette, 16 March 1877, no. 22, Friedrichstadt, item 6 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=80395159&isArticle=true&query=Kirkelowitz%20",
+  "Courland Gazette, 7 January 1878, no. 2, teacher’s certificate 99 (comparison)": "https://periodika.lndb.lv/viewerOpener?id=81941719&isArticle=true&query=Kirkelowitz%20"
 };
