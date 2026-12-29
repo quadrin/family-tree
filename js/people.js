@@ -24,7 +24,7 @@ FT.STATUS = {
 FT.LINES = {
   self:{name:"Close family", q:"self"},
   vor:{name:"Vorobyev", q:"tan", next:"Family knowledge of his parents."},
-  khar:{name:"Mezisko · Kublanovsky · Kirkilevich", q:"green", next:"Check the 1878 Griva and 1890 Jakobstadt family lists for Israel and his parents. Kharkiv marriage act 91 of 1924 could identify Yevsei’s parents. Look for a Raguva entry that names Orel’s father. In Courland, an early record for Leiser could test his proposed link to Josel."},
+  khar:{name:"Mezisko · Kublanovsky · Kirkilevich", q:"green", next:"Check the 1878 Griva and 1890 Jakobstadt (Jēkabpils) family lists for Khaim and Israel in Mikhel’s household. A marriage entry for Khaim and Rasha Lea could give the groom’s age and help identify Sara’s father. Kharkiv marriage act 91 of 1924 could identify Yevsei’s parents. Look for a Raguva entry that names Orel’s father. In Courland, an early record for Leiser could test his proposed link to Josel."},
   gold:{name:"Goldenberg · Vogel", q:"blue", next:"Ghitla Iticovici’s stone at Montefiore, Block 84. Its Hebrew line may name the father of William’s mother."},
   gal:{name:"Rang · Rauch · Fruchter", q:"blue", next:"Check the 1874 marriage papers for an address or witnesses matching the 1873 and 1876 births. Look for a record explaining the names Obrowicz and Nuss for Ester."},
   iasiM:{name:"Moskowitz · Strul", q:"pink", next:"Look for Hannah’s grave under Anna, Ana or Hannah Moskowitz. A memorial list suggests 7–13 Tevet. A Hebrew inscription could name her father. Iași birth act 445 of 1875 still needs a district and parents."},
